@@ -4,6 +4,7 @@ import com.icy.soup.Soup;
 import com.icy.soup.ability.Ability.Type;
 import com.icy.soup.hook.BoltHook;
 import com.icy.soup.kit.Kit;
+import com.icy.soup.kit.KitManager;
 import com.icy.soup.lunar.Timer;
 import com.icy.soup.spawn.SpawnManager;
 import com.icy.soup.util.CC;
@@ -37,6 +38,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -79,6 +81,8 @@ public final class AbilityManager implements Listener {
     private final Map<UUID, Long> told = new HashMap<>();
     /** The next landing doesn't hurt: they were thrown into the air by their own ability. */
     private final Map<UUID, Long> softLanding = new HashMap<>();
+    /** Anchors who were hit a moment ago. */
+    private final Map<UUID, Long> anchored = new HashMap<>();
     private final Set<Silverfish> swarm = new HashSet<>();
     /** True while an ability deals damage, so that it doesn't count as a sword hit. */
     private boolean dealing;
@@ -106,6 +110,7 @@ public final class AbilityManager implements Listener {
     /** Called with the kit when it is put on, and with null back in spawn. */
     public void setKit(Player player, Kit kit) {
         plugin.perks().clearTimers(player); // their effects are gone too
+        anchored.remove(player.getUniqueId());
         if (kit == null) fighters.remove(player.getUniqueId());
         else fighters.put(player.getUniqueId(), new Fighter(kit));
     }
@@ -447,6 +452,58 @@ public final class AbilityManager implements Listener {
                 for (Player p : enemies(player, hit, a.number("radius", 3))) hurt(p, a.number("damage", 8), player);
                 return true;
             }
+            case MAGNET: {
+                List<Player> near = enemies(player, at, a.number("radius", 8));
+                if (near.isEmpty()) return false;
+                for (Player p : near) {
+                    plugin.combat().hit(p, player);
+                    p.setVelocity(pull(p.getLocation(), at, a.number("power", 0.2)));
+                }
+                sound(at, "PISTON_RETRACT", 0.8f);
+                return true;
+            }
+            case SHOCKWAVE: {
+                List<Player> near = enemies(player, at, a.number("radius", 6));
+                if (near.isEmpty()) return false;
+                for (Player p : near) {
+                    hurt(p, a.number("damage", 5), player);
+                    Vector away = p.getLocation().toVector().subtract(at.toVector()).setY(0);
+                    if (away.lengthSquared() < 0.01) away = ahead.clone().setY(0);
+                    if (away.lengthSquared() < 0.01) away = new Vector(1, 0, 0);
+                    Vector push = away.normalize().multiply(a.number("power", 1.4)).setY(0.5);
+                    Bukkit.getScheduler().runTask(plugin, () -> { // after the knockback of the hit
+                        if (p.isOnline() && !p.isDead()) p.setVelocity(push);
+                    });
+                }
+                at.getWorld().playEffect(at, Effect.STEP_SOUND, Material.OBSIDIAN);
+                sound(at, "EXPLODE", 1.4f);
+                return true;
+            }
+            case VANISH: {
+                effect(player, PotionEffectType.INVISIBILITY, a.ticks("seconds", 6), 0);
+                puff(at);
+                sound(at, "BAT_TAKEOFF", 1.4f);
+                return true;
+            }
+            case HEAL: {
+                if (player.getHealth() >= player.getMaxHealth()) return false;
+                player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + a.number("hearts", 5) * 2));
+                sound(at, "LEVEL_UP", 1.8f);
+                return true;
+            }
+            case GAMBLE: {
+                PotionEffectType[] good = {PotionEffectType.INCREASE_DAMAGE, PotionEffectType.REGENERATION, PotionEffectType.DAMAGE_RESISTANCE,
+                        PotionEffectType.SPEED, PotionEffectType.ABSORPTION};
+                PotionEffectType[] bad = {PotionEffectType.SLOW, PotionEffectType.WEAKNESS, PotionEffectType.POISON};
+                int roll = RANDOM.nextInt(good.length + bad.length);
+                boolean lucky = roll < good.length;
+                PotionEffectType type = lucky ? good[roll] : bad[roll - good.length];
+                int level = type.equals(PotionEffectType.SPEED) || type.equals(PotionEffectType.REGENERATION) ? 1 : 0;
+                effect(player, type, a.ticks("seconds", 8), level);
+                plugin.send(player, lucky ? "Gamble-Won" : "Gamble-Lost", "%effect%", KitManager.effectName(type));
+                sound(at, lucky ? "LEVEL_UP" : "ANVIL_LAND", lucky ? 1.6f : 0.8f);
+                return true;
+            }
             default:
                 return false;
         }
@@ -609,6 +666,40 @@ public final class AbilityManager implements Listener {
             double back = event.getFinalDamage() * thorns.number("multiplier", 0.25);
             if (back > 0) hurt(player, back, victim);
         }
+        double damage = event.getFinalDamage();
+        if (damage <= 0 || !isTarget(player) || !isTarget(victim)) return;
+        Ability steal = ability(player, Type.LIFESTEAL);
+        if (steal != null && !player.isDead()) {
+            player.setHealth(Math.min(player.getMaxHealth(), player.getHealth() + damage * steal.number("multiplier", 0.25)));
+        }
+        Ability poison = ability(player, Type.POISON_HIT);
+        if (poison != null && RANDOM.nextDouble() < poison.number("chance", 0.25)) {
+            effect(victim, PotionEffectType.POISON, poison.ticks("seconds", 4), 0);
+        }
+        Ability slow = ability(player, Type.SLOW_HIT);
+        if (slow != null && RANDOM.nextDouble() < slow.number("chance", 0.25)) {
+            effect(victim, PotionEffectType.SLOW, slow.ticks("seconds", 3), 1);
+        }
+    }
+
+    /** Whatever hit them: swords, arrows and abilities. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHurt(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        Player victim = (Player) event.getEntity();
+        if (has(victim, Type.ANCHOR)) anchored.put(victim.getUniqueId(), System.currentTimeMillis() + 150);
+        Ability berserk = ability(victim, Type.BERSERK);
+        if (berserk != null) Bukkit.getScheduler().runTask(plugin, () -> { // once the damage is dealt
+            if (victim.isOnline() && !victim.isDead() && victim.getHealth() <= berserk.number("hearts", 4) * 2 && canUse(victim)) {
+                effect(victim, PotionEffectType.INCREASE_DAMAGE, berserk.ticks("seconds", 4), 0);
+            }
+        });
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVelocity(PlayerVelocityEvent event) {
+        Long until = anchored.get(event.getPlayer().getUniqueId());
+        if (until != null && until > System.currentTimeMillis()) event.setCancelled(true);
     }
 
     /** Both looking the same way, give or take 60 degrees. */
@@ -714,5 +805,6 @@ public final class AbilityManager implements Listener {
         fighters.remove(player.getUniqueId());
         cooldowns.remove(player.getUniqueId());
         softLanding.remove(player.getUniqueId());
+        anchored.remove(player.getUniqueId());
     }
 }

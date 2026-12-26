@@ -2,14 +2,46 @@
 # Effects: TYPE level.   permission: "" = everyone.   price: credits to unlock it, 0 = free.
 # Easiest way to make one: put it on and use /soup kit create <name> (this removes the comments here).
 #
+# motto and description are the first lines under the name in the Kit Selector.
+#
 # Abilities: cooldown is in seconds. The first one with a cooldown is the "Primary Ability" on the scoreboard, the
 # next one the "Secondary Ability". Each ability works in any kit; leave out item for the ones that aren't held.
 #   held:     water-gun silverfish-swarm echo-teleportation stim-beacon ice-dome fishing-rod smoke updraft
 #             kangaroo-boost backstab web-shooter stomp-launch flame-dust lightning-bolt grappler enderpearl switcheroo
+#             magnet shockwave vanish heal gamble
 #   sneaking: dash stomp-slam
-#   always:   thorns water-weakness double-credits range stomp text (text only shows its text)
-file-version: 2
+#   always:   thorns water-weakness double-credits range stomp poison-hit slow-hit lifesteal anchor berserk
+file-version: 3
 default-kit: default
+
+# How a kit looks in the Kit Selector. A line is left out when its placeholder has nothing to show.
+# Also available: %name% %rarity% %price%
+menu:
+  lore:
+    - "&8&m  «                                                          »  "
+    - "&b&o%motto%"
+    - ""
+    - "&7%description%"
+    - ""
+    - "&bEffects: &f%effects%"
+    - "&8&m  «                                                          »  "
+    - ""
+    - "&fStatus: %status%"
+    - ""
+    - "%click%"
+    - "&7Right click to preview."
+  # Longer descriptions continue on the next line
+  line-length: 46
+  status:
+    unlocked: "&aUnlocked"
+    selected: "&aSelected"
+    not-bought: "&cLocked"
+    no-permission: "&cLocked"
+  click:
+    unlocked: "&eClick here to equip this kit."
+    selected: "&eClick here to equip this kit."
+    not-bought: "&eClick here to buy this kit for %price% credits."
+    no-permission: "&cYou don't have access to this kit."
 
 rarities:
   Common: "&7"
@@ -22,6 +54,8 @@ rarities:
 kits:
   avatar:
     name: "Avatar"
+    motto: "Master the elements."
+    description: "Slow enemies down with a pool of water. Sneak to dash forwards and set them on fire."
     icon: "INK_SACK:12"
     rarity: Legendary
     price: 0
@@ -37,19 +71,19 @@ kits:
     abilities:
       water-gun:
         name: "&bWater Gun"
-        text: "Slow enemies down with a pool of water"
         item: "INK_SACK:12"
         cooldown: 20
         seconds: 4
         slow-seconds: 3
       dash:
         name: "&6SNEAK"
-        text: "Dash forwards whilst setting enemies on fire"
         cooldown: 20
         power: 1.6
         fire-seconds: 4
   barbarian:
     name: "Barbarian"
+    motto: "Armor is for cowards."
+    description: "Fights without armor and calls a swarm of silverfish, but gets slowed down by it."
     icon: "INK_SACK:6"
     rarity: Legendary
     price: 0
@@ -65,7 +99,6 @@ kits:
     abilities:
       silverfish-swarm:
         name: "&9Silverfish Swarm"
-        text: "Spawns a swarm of silverfish but you will receive slowness"
         item: "INK_SACK:0"
         cooldown: 30
         amount: 5
@@ -73,6 +106,8 @@ kits:
         slow-seconds: 5
   batman:
     name: "Batman"
+    motto: "Strike from the shadows."
+    description: "Teleport to where you look and leave everyone nearby confused."
     icon: "REDSTONE_TORCH_ON"
     rarity: Ultimate
     price: 0
@@ -88,13 +123,14 @@ kits:
     abilities:
       echo-teleportation:
         name: "&8Echo Teleportation"
-        text: "Teleports to location whilst giving enemies confusion"
         item: "REDSTONE_TORCH_ON"
         cooldown: 20
         range: 25
         seconds: 6
   cactus:
     name: "Cactus"
+    motto: "Look, don't touch."
+    description: "Everyone who hits you gets a quarter of the damage back."
     icon: "CACTUS"
     rarity: Mythical
     price: 0
@@ -110,10 +146,11 @@ kits:
     abilities:
       thorns:
         name: "&aAbility"
-        text: "Deal 0.25x dealt damage back to damager"
         multiplier: 0.25
   chemist:
     name: "Chemist"
+    motto: "Mix, throw, repeat."
+    description: "Throw poison and harming potions at your enemies."
     icon: "POTION:16428"
     rarity: Legendary
     price: 0
@@ -126,12 +163,10 @@ kits:
     items: ["IRON_SWORD sharpness:1", "POTION:16428 2", "POTION:16388 2"]
     effects: ["SPEED 2"]
     fill-soup: true
-    abilities:
-      text:
-        name: "&aAbility"
-        text: "Receive debuffs to poison and harm enemies"
   default:
     name: "Default"
+    motto: "Where everyone starts."
+    description: "Diamond sword, iron armor and Speed I."
     icon: "DIAMOND_SWORD"
     rarity: Common
     price: 0
@@ -146,6 +181,8 @@ kits:
     fill-soup: true
   enhancer:
     name: "Enhancer"
+    motto: "Stand your ground."
+    description: "Place a stim beacon for Strength, Regeneration and Resistance."
     icon: "BREWING_STAND_ITEM"
     rarity: Rare
     price: 0
@@ -161,12 +198,13 @@ kits:
     abilities:
       stim-beacon:
         name: "&dStim Beacon"
-        text: "Place onto the floor to receive increased power"
         item: "BREWING_STAND_ITEM"
         cooldown: 20
         seconds: 10
   eskimo:
     name: "Eskimo"
+    motto: "Winter is here."
+    description: "Trap your enemies in an ice dome and get 5 seconds of Strength II."
     icon: "PACKED_ICE"
     rarity: Ultimate
     price: 0
@@ -182,7 +220,6 @@ kits:
     abilities:
       ice-dome:
         name: "&dIce Dome"
-        text: "Spawn an ice dome and receive 5s of strength 2"
         item: "PACKED_ICE"
         cooldown: 30
         radius: 5
@@ -190,6 +227,8 @@ kits:
         strength-seconds: 5
   fireman:
     name: "Fireman"
+    motto: "Too hot to handle."
+    description: "Fire and lava can't hurt you, but water poisons you."
     icon: "LAVA_BUCKET"
     rarity: Uncommon
     price: 0
@@ -205,9 +244,10 @@ kits:
     abilities:
       water-weakness:
         name: "&aAbility"
-        text: "Immune to fire damage, however gets poisoned in contact with water"
   fisherman:
     name: "Fisherman"
+    motto: "Catch of the day."
+    description: "Hook players with your rod and pull them to you."
     icon: "RAW_FISH"
     rarity: Uncommon
     price: 0
@@ -223,12 +263,13 @@ kits:
     abilities:
       fishing-rod:
         name: "&aFishing Rod"
-        text: "Hook players to your location"
         item: "FISHING_ROD"
         cooldown: 20
         power: 0.22
   jett:
     name: "Jett"
+    motto: "Catch them blind."
+    description: "Blind and slow enemies with smoke, or ride an updraft into the air."
     icon: "NETHER_STAR"
     rarity: Ultimate
     price: 0
@@ -244,19 +285,19 @@ kits:
     abilities:
       smoke:
         name: "&bSmoke"
-        text: "Smoke off a location and give players around that slowness, confusion and blindness"
         item: "NETHER_STAR"
         cooldown: 30
         radius: 4
         seconds: 5
       updraft:
         name: "&aUpdraft"
-        text: "Upwards current of air"
         item: "FEATHER"
         cooldown: 15
         power: 1.1
   kangaroo:
     name: "Kangaroo"
+    motto: "Keep on hopping."
+    description: "Boost yourself forwards through the air."
     icon: "FIREWORK"
     rarity: Rare
     price: 0
@@ -272,12 +313,13 @@ kits:
     abilities:
       kangaroo-boost:
         name: "&cKangaroo Boost"
-        text: "Get boosted forwards in the air"
         item: "FIREWORK"
         cooldown: 15
         power: 1.3
   pro:
     name: "Pro"
+    motto: "Easy money."
+    description: "Every kill gives you double credits."
     icon: "DIAMOND"
     rarity: Common
     price: 0
@@ -293,9 +335,10 @@ kits:
     abilities:
       double-credits:
         name: "&6Double Credits"
-        text: "Guaranteed double credits for every kill"
   rogue:
     name: "Rogue"
+    motto: "Never turn your back."
+    description: "Stab people from behind with your dagger for 4 hearts."
     icon: "GOLD_SWORD"
     rarity: Ultimate
     price: 0
@@ -311,12 +354,13 @@ kits:
     abilities:
       backstab:
         name: "&6Backstab Dagger"
-        text: "Deal 4 hearts of damage when stabbing people from the back"
         item: "GOLD_SWORD"
         cooldown: 15
         hearts: 4
   spiderman:
     name: "Spiderman"
+    motto: "Caught in the web."
+    description: "Shoot sticky cobwebs that trap whoever they hit."
     icon: "WEB"
     rarity: Ultimate
     price: 0
@@ -332,12 +376,13 @@ kits:
     abilities:
       web-shooter:
         name: "&dWeb Shooter"
-        text: "Shoots out sticky cobweb"
         item: "WEB"
         cooldown: 20
         seconds: 5
   stomper:
     name: "Stomper"
+    motto: "What goes up must come down."
+    description: "Launch into the air, sneak to slam down and hurt everyone you land next to."
     icon: "ANVIL"
     rarity: Rare
     price: 0
@@ -353,23 +398,22 @@ kits:
     abilities:
       stomp:
         name: "&aAbility"
-        text: "Deal damage around players when landing onto the ground"
         radius: 4
         multiplier: 1
         max-damage: 12
       stomp-launch:
         name: "&dLaunch"
-        text: "Jump high into the air"
         item: "ANVIL"
         cooldown: 30
         power: 1.5
       stomp-slam:
         name: "&6SNEAK"
-        text: "Shift downwards faster"
         cooldown: 20
         power: 2.5
   archer:
     name: "Archer"
+    motto: "Keep your distance."
+    description: "The further away you shoot from, the more damage your arrows deal."
     icon: "BOW"
     rarity: Uncommon
     price: 0
@@ -385,12 +429,13 @@ kits:
     abilities:
       range:
         name: "&aAbility"
-        text: "Deal damage based on shooting distance. The further, the more damage dealt!"
         hearts: 1.5
         hearts-per-10-blocks: 1
         max-hearts: 8
   torch:
     name: "Torch"
+    motto: "Burn it all down."
+    description: "Set every player around you on fire."
     icon: "BLAZE_POWDER"
     rarity: Rare
     price: 0
@@ -406,7 +451,6 @@ kits:
     abilities:
       flame-dust:
         name: "&cFlame Dust"
-        text: "Sets nearby players on fire"
         item: "BLAZE_POWDER"
         cooldown: 20
         radius: 6
@@ -414,6 +458,8 @@ kits:
         resistance-seconds: 5
   zeus:
     name: "Zeus"
+    motto: "Feel the thunder."
+    description: "Strike the place you look at with lightning."
     icon: "GLOWSTONE_DUST"
     rarity: Rare
     price: 0
@@ -429,7 +475,6 @@ kits:
     abilities:
       lightning-bolt:
         name: "&6Lightning Bolt"
-        text: "Summon lightning onto an area"
         item: "GLOWSTONE_DUST"
         cooldown: 20
         range: 30
@@ -437,6 +482,8 @@ kits:
         damage: 8
   grappler:
     name: "Grappler"
+    motto: "Up, up and away."
+    description: "Hook a block with your rod and fly to it."
     icon: "FISHING_ROD"
     rarity: Uncommon
     price: 0
@@ -452,12 +499,13 @@ kits:
     abilities:
       grappler:
         name: "&aGrappler"
-        text: "Boost yourself to a hooked location"
         item: "FISHING_ROD"
         cooldown: 10
         power: 0.24
   palioxis:
     name: "Palioxis"
+    motto: "Here and gone."
+    description: "Throw ender pearls to get in or out of a fight."
     icon: "ENDER_PEARL"
     rarity: Rare
     price: 0
@@ -473,11 +521,12 @@ kits:
     abilities:
       enderpearl:
         name: "&5Enderpearl"
-        text: "Throw it to teleport to that location"
         item: "ENDER_PEARL 2"
         cooldown: 20
   switcheroo:
     name: "Switcheroo"
+    motto: "Let's trade places."
+    description: "Hit a player with a snowball to swap places with them."
     icon: "SNOW_BALL"
     rarity: Rare
     price: 0
@@ -493,15 +542,231 @@ kits:
     abilities:
       switcheroo:
         name: "&9Switcheroo"
-        text: "Swap location with the targeted player"
         item: "SNOW_BALL 3"
         cooldown: 10
+
+  viper:
+    name: "Viper"
+    motto: "One bite is enough."
+    description: "Your hits have a 25% chance to poison enemies for 4 seconds."
+    icon: "SPIDER_EYE"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#3E8E2F"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#3E8E2F"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      poison-hit:
+        name: "&aVenom"
+        chance: 0.25
+        seconds: 4
+  snail:
+    name: "Snail"
+    motto: "Slow and steady wins."
+    description: "Your hits have a 25% chance to slow enemies down for 3 seconds."
+    icon: "SLIME_BALL"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#A88B5A"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#A88B5A"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      slow-hit:
+        name: "&eSlime"
+        chance: 0.25
+        seconds: 3
+  dracula:
+    name: "Dracula"
+    motto: "Thirsty for blood."
+    description: "Every hit heals you for a quarter of the damage you deal."
+    icon: "REDSTONE"
+    rarity: Legendary
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#4A0A0A"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#4A0A0A"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      lifesteal:
+        name: "&cLifesteal"
+        multiplier: 0.25
+  anchor:
+    name: "Anchor"
+    motto: "Nothing moves you."
+    description: "You don't take any knockback."
+    icon: "IRON_BLOCK"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "CHAINMAIL_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      anchor:
+        name: "&7Anchor"
+  berserker:
+    name: "Berserker"
+    motto: "Pain makes you stronger."
+    description: "Get Strength for 4 seconds when you are hit on 4 hearts or less."
+    icon: "BLAZE_ROD"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      berserk:
+        name: "&cBerserk"
+        hearts: 4
+        seconds: 4
+  magnet:
+    name: "Magnet"
+    motto: "Come a little closer."
+    description: "Pull everyone around you towards you."
+    icon: "IRON_INGOT"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      magnet:
+        name: "&7Magnet"
+        item: "IRON_INGOT"
+        cooldown: 20
+        radius: 8
+        power: 0.2
+  warden:
+    name: "Warden"
+    motto: "Get off my lawn."
+    description: "Send out a shockwave that hurts everyone around you and throws them back."
+    icon: "OBSIDIAN"
+    rarity: Ultimate
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      shockwave:
+        name: "&5Shockwave"
+        item: "OBSIDIAN"
+        cooldown: 20
+        radius: 6
+        power: 1.4
+        damage: 5
+  ghost:
+    name: "Ghost"
+    motto: "Now you see me."
+    description: "Wears no armor. Turn invisible for 6 seconds to sneak up on enemies."
+    icon: "GHAST_TEAR"
+    rarity: Mythical
+    price: 0
+    permission: ""
+    armor:
+      helmet: ""
+      chestplate: ""
+      leggings: ""
+      boots: ""
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 2", "DAMAGE_RESISTANCE 3"]
+    fill-soup: true
+    abilities:
+      vanish:
+        name: "&fVanish"
+        item: "GHAST_TEAR"
+        cooldown: 25
+        seconds: 6
+  medic:
+    name: "Medic"
+    motto: "First aid first."
+    description: "Heal 5 hearts at once, without eating a soup."
+    icon: "GOLDEN_APPLE"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#F4F4F4"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#F4F4F4"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      heal:
+        name: "&dMedkit"
+        item: "GOLDEN_APPLE"
+        cooldown: 20
+        hearts: 5
+  gambler:
+    name: "Gambler"
+    motto: "Feeling lucky?"
+    description: "Roll the dice for a random effect. Most are good, some are not."
+    icon: "GOLD_NUGGET"
+    rarity: Rare
+    price: 0
+    permission: ""
+    armor:
+      helmet: "GOLD_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "GOLD_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+    abilities:
+      gamble:
+        name: "&6Roll the Dice"
+        item: "GOLD_NUGGET"
+        cooldown: 20
+        seconds: 8
 
   # ---- without an ability ----
   tank:
     name: "Tank"
+    motto: "Hard to kill, slow to run."
+    description: "Iron sword, diamond and iron armor, and Slowness I."
     icon: DIAMOND_CHESTPLATE
-    lore: ["&7Hard to kill, slow to run."]
     permission: ""
     armor:
       helmet: "IRON_HELMET protection:1"
@@ -513,8 +778,9 @@ kits:
     fill-soup: true
   ninja:
     name: "Ninja"
+    motto: "Fast, but fragile."
+    description: "Diamond sword, light armor and Speed II."
     icon: FEATHER
-    lore: ["&7Fast, but fragile."]
     permission: ""
     armor:
       helmet: "LEATHER_HELMET protection:2"
@@ -526,8 +792,9 @@ kits:
     fill-soup: true
   pyro:
     name: "Pyro"
+    motto: "Playing with fire."
+    description: "Iron sword with Fire Aspect, and fire can't hurt you."
     icon: BLAZE_POWDER
-    lore: ["&7Sets people on fire."]
     permission: ""
     armor:
       helmet: "GOLD_HELMET protection:2"
@@ -536,4 +803,84 @@ kits:
       boots: "GOLD_BOOTS protection:2"
     items: ["IRON_SWORD sharpness:1 fire_aspect:1"]
     effects: ["FIRE_RESISTANCE 1"]
+    fill-soup: true
+  pvp:
+    name: "PvP"
+    motto: "Master the fight."
+    description: "Diamond sword, iron armor and Speed II."
+    icon: "IRON_SWORD"
+    rarity: Common
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "IRON_BOOTS"
+    items: ["DIAMOND_SWORD"]
+    effects: ["SPEED 2"]
+    fill-soup: true
+  knight:
+    name: "Knight"
+    motto: "For honor."
+    description: "Sharpness II iron sword and Protection I iron armor, but no Speed."
+    icon: "IRON_CHESTPLATE"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "IRON_HELMET protection:1"
+      chestplate: "IRON_CHESTPLATE protection:1"
+      leggings: "IRON_LEGGINGS protection:1"
+      boots: "IRON_BOOTS protection:1"
+    items: ["IRON_SWORD sharpness:2"]
+    effects: []
+    fill-soup: true
+  scout:
+    name: "Scout"
+    motto: "Try to keep up."
+    description: "Iron sword, chainmail armor and Speed III."
+    icon: "LEATHER_BOOTS"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "CHAINMAIL_HELMET"
+      chestplate: "CHAINMAIL_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "CHAINMAIL_BOOTS"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 3"]
+    fill-soup: true
+  lumberjack:
+    name: "Lumberjack"
+    motto: "Timber!"
+    description: "Sharpness II diamond axe, light armor and Speed I."
+    icon: "DIAMOND_AXE"
+    rarity: Common
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#B3122A"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "IRON_LEGGINGS"
+      boots: "LEATHER_BOOTS protection:3 color:#5B3A1E"
+    items: ["DIAMOND_AXE sharpness:2"]
+    effects: ["SPEED 1"]
+    fill-soup: true
+  frog:
+    name: "Frog"
+    motto: "Leap into battle."
+    description: "Iron sword, Jump Boost III and boots for a soft landing."
+    icon: "WATER_LILY"
+    rarity: Uncommon
+    price: 0
+    permission: ""
+    armor:
+      helmet: "LEATHER_HELMET protection:3 color:#5FB233"
+      chestplate: "IRON_CHESTPLATE"
+      leggings: "CHAINMAIL_LEGGINGS"
+      boots: "IRON_BOOTS feather_falling:4"
+    items: ["IRON_SWORD sharpness:1"]
+    effects: ["SPEED 1", "JUMP 3"]
     fill-soup: true

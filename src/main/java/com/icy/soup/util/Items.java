@@ -59,6 +59,22 @@ public final class Items {
         return item;
     }
 
+    /** Hides the attack damage, enchantment and potion lines. 1.7 has no way to do that. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onlyLore(ItemStack item) {
+        try {
+            Class<? extends Enum> flag = (Class<? extends Enum>) Class.forName("org.bukkit.inventory.ItemFlag");
+            Object flags = java.lang.reflect.Array.newInstance(flag, 3);
+            String[] names = {"HIDE_ATTRIBUTES", "HIDE_ENCHANTS", "HIDE_POTION_EFFECTS"};
+            for (int i = 0; i < names.length; i++) java.lang.reflect.Array.set(flags, i, Enum.valueOf(flag, names[i]));
+            ItemMeta meta = item.getItemMeta();
+            ItemMeta.class.getMethod("addItemFlags", flags.getClass()).invoke(meta, flags);
+            item.setItemMeta(meta);
+        } catch (ReflectiveOperationException | IllegalArgumentException ignored) {
+            // 1.7
+        }
+    }
+
     public static boolean isEmpty(ItemStack item) {
         return item == null || item.getType() == Material.AIR || item.getAmount() <= 0;
     }

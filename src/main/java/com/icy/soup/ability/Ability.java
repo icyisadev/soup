@@ -11,9 +11,9 @@ public final class Ability {
     public enum Type {
         WATER_GUN, DASH, SILVERFISH_SWARM, ECHO_TELEPORTATION, STIM_BEACON, ICE_DOME, FISHING_ROD, SMOKE, UPDRAFT,
         KANGAROO_BOOST, BACKSTAB, WEB_SHOOTER, STOMP_LAUNCH, STOMP_SLAM, FLAME_DUST, LIGHTNING_BOLT, GRAPPLER,
-        ENDERPEARL, SWITCHEROO,
+        ENDERPEARL, SWITCHEROO, MAGNET, SHOCKWAVE, VANISH, HEAL, GAMBLE,
         // these have no timer
-        THORNS, WATER_WEAKNESS, DOUBLE_CREDITS, RANGE, STOMP, TEXT;
+        THORNS, WATER_WEAKNESS, DOUBLE_CREDITS, RANGE, STOMP, TEXT, POISON_HIT, SLOW_HIT, LIFESTEAL, ANCHOR, BERSERK;
 
         public static Type of(String id) {
             try {
@@ -35,7 +35,6 @@ public final class Ability {
 
     public final Type type;
     public final String name;
-    public final String text;
     /** Null for sneak abilities and passives. */
     public final ItemStack item;
     /** Stands for it in Lunar's Cooldowns mod. */
@@ -43,10 +42,9 @@ public final class Ability {
     public final long cooldown;
     private final ConfigurationSection settings;
 
-    public Ability(Type type, String name, String text, ItemStack item, long cooldown, ConfigurationSection settings) {
+    public Ability(Type type, String name, ItemStack item, long cooldown, ConfigurationSection settings) {
         this.type = type;
         this.name = name;
-        this.text = text;
         this.item = item;
         this.icon = item != null ? item : new ItemStack(type == Type.STOMP_SLAM ? Material.IRON_BOOTS : Material.BLAZE_POWDER);
         this.cooldown = cooldown;

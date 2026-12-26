@@ -10,6 +10,8 @@ public final class Kit {
 
     public final String id;
     public String name;
+    public String motto;
+    public String description;
     public String permission;
     /** Credits, 0 = nothing to buy. */
     public long price;

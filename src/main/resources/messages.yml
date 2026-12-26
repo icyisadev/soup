@@ -11,6 +11,8 @@ Kit-Equipped: "&aEquipped kit: %kit%"
 Kit-Selected: "&aSelected kit: %kit%"
 Kit-Bought: "&aBought kit %kit% for %price% credits."
 Ability-Cooldown: "&cYou cannot use this for another &e%time%&c."
+Gamble-Won: "&aYou rolled &e%effect%&a!"
+Gamble-Lost: "&cYou rolled &e%effect%&c. Bad luck!"
 Archer-Hit: "&8[&e%blocks% Blocks&8] &fYou have dealt &c%hearts%❤ &fto &c%player%&f!"
 No-Previous-Kit: "&cYou don't have a previous kit."
 

@@ -7,7 +7,9 @@ import com.icy.soup.menu.Menu;
 import com.icy.soup.util.CC;
 import com.icy.soup.util.ConfigFile;
 import com.icy.soup.util.Items;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -16,6 +18,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,14 +29,20 @@ public final class KitManager {
 
     private final Soup plugin;
     private final ConfigFile file;
+    /** What is new in version 3 of kits.yml. */
+    private static final List<String> NEW_IN_3 = Arrays.asList("viper", "snail", "dracula", "anchor", "berserker", "magnet", "warden",
+            "ghost", "medic", "gambler", "pvp", "knight", "scout", "lumberjack", "frog");
+
     private final Map<String, Kit> kits = new LinkedHashMap<>();
+    /** The kits.yml inside the jar. */
+    private Configuration builtIn;
 
     public KitManager(Soup plugin) {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "kits.yml");
         file.upgrade(2, y -> {
             // the first Soup came with a plain Archer: make room for the real one unless it was edited
-            if (y.getStringList("kits.archer.items").equals(java.util.Arrays.asList("IRON_SWORD sharpness:1", "BOW power:2 infinity:1", "ARROW 1"))) {
+            if (y.getStringList("kits.archer.items").equals(Arrays.asList("IRON_SWORD sharpness:1", "BOW power:2 infinity:1", "ARROW 1"))) {
                 y.set("kits.archer", null);
             }
             if (!y.isSet("rarities")) file.copyDefault("rarities");
@@ -41,11 +50,35 @@ public final class KitManager {
                 if (!y.isSet("kits." + id)) file.copyDefault("kits." + id);
             }
         });
+        file.upgrade(3, y -> {
+            Configuration built = y.getDefaults();
+            if (!y.isSet("menu")) file.copyDefault("menu");
+            for (String id : built.getConfigurationSection("kits").getKeys(false)) {
+                String path = "kits." + id;
+                if (!y.isSet(path)) {
+                    if (NEW_IN_3.contains(id)) file.copyDefault(path);
+                    continue;
+                }
+                // a description that lists the gear would be wrong for a kit with other gear
+                boolean fits = built.isSet(path + ".abilities") || sameGear(y, built, path);
+                if (!y.isSet(path + ".motto")) y.set(path + ".motto", built.getString(path + ".motto"));
+                if (!y.isSet(path + ".description") && fits) y.set(path + ".description", built.getString(path + ".description"));
+                if (fits) y.set(path + ".lore", null); // had the same text
+            }
+        });
         load();
+    }
+
+    private static boolean sameGear(ConfigurationSection a, ConfigurationSection b, String path) {
+        for (String key : new String[]{"armor.helmet", "armor.chestplate", "armor.leggings", "armor.boots", "items", "effects"}) {
+            if (!String.valueOf(a.get(path + "." + key, "")).equals(String.valueOf(b.get(path + "." + key, "")))) return false;
+        }
+        return true;
     }
 
     public void load() {
         file.reload();
+        builtIn = file.get().getDefaults();
         // built-in kits must not come back after they are deleted from the file
         file.get().setDefaults(new org.bukkit.configuration.file.YamlConfiguration());
         kits.clear();
@@ -58,6 +91,9 @@ public final class KitManager {
                 Kit kit = new Kit(id.toLowerCase());
                 kit.name = c.getString("name", id);
                 kit.permission = c.getString("permission", "");
+                kit.motto = c.getString("motto", "");
+                kit.description = c.getString("description", "");
+                if (kit.description.isEmpty()) kit.description = String.join(" ", c.getStringList("lore")); // from before there was one
                 kit.helmet = Items.parse(c.getString("armor.helmet"));
                 kit.chestplate = Items.parse(c.getString("armor.chestplate"));
                 kit.leggings = Items.parse(c.getString("armor.leggings"));
@@ -66,6 +102,14 @@ public final class KitManager {
                 for (String line : c.getStringList("items")) {
                     ItemStack item = Items.parse(line);
                     if (item != null) kit.items.add(item);
+                }
+                if (kit.description.isEmpty() && c.getConfigurationSection("abilities") != null) { // also from before
+                    List<String> texts = new ArrayList<>();
+                    for (String key : c.getConfigurationSection("abilities").getKeys(false)) {
+                        String text = c.getString("abilities." + key + ".text", "");
+                        if (!text.isEmpty()) texts.add(text + ".");
+                    }
+                    kit.description = String.join(" ", texts);
                 }
                 kit.effects = new ArrayList<>();
                 for (String line : c.getStringList("effects")) {
@@ -84,7 +128,6 @@ public final class KitManager {
                 if (kit.icon == null) kit.icon = new ItemStack(Material.DIAMOND_SWORD);
                 org.bukkit.inventory.meta.ItemMeta meta = kit.icon.getItemMeta();
                 meta.setDisplayName(CC.t(color(kit) + kit.name));
-                meta.setLore(lore(kit, c.getStringList("lore")));
                 kit.icon.setItemMeta(meta);
                 kits.put(kit.id, kit);
             } catch (RuntimeException e) {
@@ -103,45 +146,70 @@ public final class KitManager {
             meta.setDisplayName(CC.t(name));
             item.setItemMeta(meta);
         }
-        return new Ability(type, name, c.getString("text", ""), item, c.getLong("cooldown", 0), c);
+        return new Ability(type, name, item, c.getLong("cooldown", 0), c);
     }
 
     /** The colour of the kit's rarity. */
     private String color(Kit kit) {
-        return file.get().getString("rarities." + kit.rarity, "&b");
+        return kit.rarity.isEmpty() ? "&b" : file.get().getString("rarities." + kit.rarity, "&b");
     }
 
-    private List<String> lore(Kit kit, List<String> own) {
-        List<String> out = new ArrayList<>(own);
-        if (!own.isEmpty()) out.add("");
-        out.add("&6&lKit Information:");
-        out.add("&7• &ePrice: &f" + CC.number(kit.price));
-        if (!kit.rarity.isEmpty()) out.add("&7• &eRarity: " + color(kit) + kit.rarity);
-        if (!kit.effects.isEmpty()) {
-            out.add("");
-            out.add("&6&lPotion Effects:");
-            for (PotionEffect e : kit.effects) out.add("&7• &e" + effectName(e.getType()) + ": &f" + (e.getAmplifier() + 1));
+    /** The text under the name in the Kit Selector, as written under "menu:" in kits.yml. */
+    private List<String> lore(Kit kit, String state) {
+        List<String> effects = new ArrayList<>();
+        for (PotionEffect e : kit.effects) effects.add(effectName(e.getType()) + " " + roman(e.getAmplifier() + 1));
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("%status%", menuText("status." + state));
+        values.put("%click%", menuText("click." + state));
+        values.put("%motto%", kit.motto);
+        values.put("%description%", kit.description);
+        values.put("%effects%", String.join(", ", effects));
+        values.put("%name%", kit.name);
+        values.put("%rarity%", kit.rarity.isEmpty() ? "" : color(kit) + kit.rarity);
+        values.put("%price%", CC.number(kit.price)); // last, because %click% has it too
+
+        List<String> template = file.get().isSet("menu.lore") ? file.get().getStringList("menu.lore") : builtIn.getStringList("menu.lore");
+        int width = Math.max(10, file.get().getInt("menu.line-length", builtIn.getInt("menu.line-length")));
+        List<String> out = new ArrayList<>();
+        for (String line : template) {
+            boolean empty = false;
+            for (Map.Entry<String, String> e : values.entrySet()) {
+                if (!line.contains(e.getKey())) continue;
+                empty |= e.getValue().isEmpty();
+                line = line.replace(e.getKey(), e.getValue());
+            }
+            if (empty) continue;
+            if (line.isEmpty() && !out.isEmpty() && out.get(out.size() - 1).isEmpty()) continue; // what was between them is left out
+            if (CC.strip(CC.t(line)).trim().isEmpty() || line.contains("&m")) out.add(CC.t(line));
+            else wrap(CC.t(line), width, out);
         }
-        if (!kit.abilities.isEmpty()) {
-            out.add("");
-            out.add("&6&lUsage:");
-            for (Ability a : kit.abilities) {
-                if (a.text.isEmpty()) continue;
-                String line = "&7• " + a.name + ": &f";
-                for (String word : a.text.split(" ")) {
-                    if (CC.strip(line).length() + word.length() > 40) {
-                        out.add(line);
-                        line = "   &f";
-                    }
-                    line += word + " ";
-                }
-                out.add(line);
+        return out;
+    }
+
+    /** Continues in the same colour on the next line. */
+    private static void wrap(String text, int width, List<String> out) {
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (line.length() > 0 && CC.strip(line + " " + word).length() > width) {
+                out.add(line.toString());
+                line = new StringBuilder(ChatColor.getLastColors(line.toString())).append(word);
+            } else {
+                line.append(line.length() == 0 ? "" : " ").append(word);
             }
         }
-        return CC.t(out);
+        out.add(line.toString());
     }
 
-    private static String effectName(PotionEffectType type) {
+    private String menuText(String key) {
+        return file.get().getString("menu." + key, builtIn.getString("menu." + key, ""));
+    }
+
+    private static String roman(int level) {
+        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return level >= 1 && level <= numerals.length ? numerals[level - 1] : String.valueOf(level);
+    }
+
+    public static String effectName(PotionEffectType type) {
         switch (type.getName()) {
             case "INCREASE_DAMAGE": return "Strength";
             case "DAMAGE_RESISTANCE": return "Resistance";
@@ -256,13 +324,10 @@ public final class KitManager {
             boolean owned = isOwned(player, kit);
             ItemStack icon = kit.icon.clone();
             org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
-            List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-            lore.add("");
-            lore.add(CC.t(!allowed ? "&cLocked" : !owned ? "&c&lLeft-Click To Purchase" : kit == selected ? "&aSelected" : "&a&lLeft-Click To Equip"));
-            lore.add(CC.t("&bRight-Click To Preview"));
-            meta.setLore(lore);
+            meta.setLore(lore(kit, !allowed ? "no-permission" : !owned ? "not-bought" : kit == selected ? "selected" : "unlocked"));
             icon.setItemMeta(meta);
             if (kit == selected) Items.glow(icon);
+            Items.onlyLore(icon);
             menu.set(slot++, icon, e -> {
                 if (e.isRightClick()) {
                     openPreview(player, kit);
@@ -291,7 +356,7 @@ public final class KitManager {
     private void openPurchase(Player player, Kit kit) {
         PlayerData data = plugin.data().get(player);
         Menu menu = new Menu("&8Buy " + kit.name + "?", 9);
-        menu.set(1, Items.of(Material.WOOL, 5, "&aConfirm Purchase", java.util.Arrays.asList("",
+        menu.set(1, Items.of(Material.WOOL, 5, "&aConfirm Purchase", Arrays.asList("",
                 "&eCredits Required: &f" + CC.number(kit.price), "&eYour Credits: &f" + CC.number(data.credits))), e -> {
             if (get(kit.id) != kit || isOwned(player, kit)) {
                 openMenu(player); // changed in the meantime
@@ -329,7 +394,8 @@ public final class KitManager {
             c = file.get().createSection(path);
             c.set("name", id);
             c.set("icon", first == null ? "MUSHROOM_SOUP" : first.getType().name());
-            c.set("lore", new ArrayList<>());
+            c.set("motto", "");
+            c.set("description", "");
             c.set("permission", "");
         }
         c.set("armor.helmet", armor(inv.getHelmet()));
