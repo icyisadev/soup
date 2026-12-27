@@ -325,7 +325,8 @@ public final class KitManager {
             boolean owned = isOwned(player, kit);
             ItemStack icon = kit.icon.clone();
             org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
-            meta.setLore(lore(kit, !allowed ? "no-permission" : !owned ? "not-bought" : kit == selected ? "selected" : "unlocked"));
+            meta.setLore(kit.lore.computeIfAbsent(!allowed ? "no-permission" : !owned ? "not-bought" : kit == selected ? "selected" : "unlocked",
+                    state -> lore(kit, state)));
             icon.setItemMeta(meta);
             if (kit == selected) Items.glow(icon);
             Items.onlyLore(icon);

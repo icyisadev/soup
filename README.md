@@ -46,6 +46,11 @@ Sponge blocks are launch pads: stepping on one throws you straight up, without f
 
 Updating from an older Soup adds the new kits, perks and scoreboard lines to your files once; nothing you changed is touched.
 
+## Saving
+
+Stats, credits, kits, perks and bounties are saved within seconds of a change, and when a player leaves. If the database can't
+start, Soup saves to `plugins/Soup/players` instead and moves everything over by itself once the database works again.
+
 ## Files
 
 `config.yml` `messages.yml` `scoreboard.yml` `tab.yml` `kits.yml` `perks.yml` `killstreaks.yml`. `claims.yml` and `spawn.yml` are written by the commands.

@@ -37,6 +37,12 @@ public final class PlayerData {
         return playtime + (System.currentTimeMillis() - sessionStart);
     }
 
+    /** Changes whenever something worth saving right away does (so not for playtime). */
+    String fingerprint() {
+        return name + ' ' + kills + ' ' + deaths + ' ' + killstreak + ' ' + bestStreak + ' ' + credits + ' ' + kit + ' ' + previousKit
+                + ownedKits + ownedPerks + activePerks;
+    }
+
     /** A copy the database thread can read safely. */
     public PlayerData copy() {
         PlayerData c = new PlayerData(uuid, name);

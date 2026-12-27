@@ -126,10 +126,12 @@ public final class CombatManager implements Listener {
         player.updateInventory();
     }
 
-    /** Bowls vanish out of the hand. */
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    /** Bowls vanish out of the hand, also where something else blocks dropping: that would put them back. */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDropBowl(PlayerDropItemEvent event) {
-        if (isUnwanted(event.getItemDrop())) event.getItemDrop().remove();
+        if (!isUnwanted(event.getItemDrop())) return;
+        event.setCancelled(false);
+        event.getItemDrop().remove();
     }
 
     /** The dropped item is spawned after the event above, so stop that too: nobody sees it even for a tick. */

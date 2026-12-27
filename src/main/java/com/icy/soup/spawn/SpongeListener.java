@@ -37,16 +37,19 @@ public final class SpongeListener implements Listener {
 
     /** Also finds it through a carpet or a pressure plate. */
     private static boolean isOnSponge(Location feet) {
-        return feet.clone().subtract(0, 0.2, 0).getBlock().getType() == Material.SPONGE;
+        return feet.getWorld().getBlockAt(feet.getBlockX(), Location.locToBlock(feet.getY() - 0.2), feet.getBlockZ()).getType() == Material.SPONGE;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         if (event instanceof PlayerTeleportEvent || !isOn()) return;
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        if (from.getX() == to.getX() && from.getY() == to.getY() && from.getZ() == to.getZ()) return; // only looking around
         Player player = event.getPlayer();
         Long since = launched.get(player.getUniqueId());
         long now = System.currentTimeMillis();
-        if (!isOnSponge(event.getTo())) {
+        if (!isOnSponge(to)) {
             // back on the ground; not right away, because with a high ping they are still about to take off
             if (since != null && now - since > 1000 && player.isOnGround()) launched.remove(player.getUniqueId());
             return;
@@ -57,7 +60,7 @@ public final class SpongeListener implements Listener {
         // Minecraft doesn't send more than 3.9
         player.setVelocity(new Vector(0, Math.max(0, Math.min(3.9, plugin.config().getDouble("sponge.power", 1.5))), 0));
         try {
-            player.getWorld().playSound(event.getTo(), Sound.valueOf("SLIME_WALK"), 1f, 1.2f);
+            player.getWorld().playSound(to, Sound.valueOf("SLIME_WALK"), 1f, 1.2f);
         } catch (IllegalArgumentException ignored) {
             // named differently on newer versions
         }

@@ -44,22 +44,26 @@ public final class Database {
     });
     private Connection connection;
     private volatile boolean enabled;
+    /** Used instead of the database when that doesn't start, so that stats are kept either way. */
+    private final FileStore files;
+    private volatile boolean usesFiles;
 
     public Database(Soup plugin) {
         this.plugin = plugin;
+        this.files = new FileStore(plugin.getDataFolder());
         this.mysql = plugin.config().getString("database.type", "SQLITE").trim().toUpperCase(Locale.ROOT).startsWith("MY");
         this.prefix = plugin.config().getString("database.mysql.table-prefix", "soup_").replaceAll("[^A-Za-z0-9_]", "");
     }
 
     public String typeName() {
-        return mysql ? "MySQL" : "SQLite";
+        return usesFiles ? "files" : mysql ? "MySQL" : "SQLite";
     }
 
     public boolean isEnabled() {
         return enabled;
     }
 
-    /** Connects and creates the tables. */
+    /** Connects and creates the tables, or falls back to files. */
     public boolean connect() {
         try {
             thread.submit((Callable<Void>) () -> {
@@ -80,15 +84,50 @@ public final class Database {
                         s.executeUpdate("ALTER TABLE " + prefix + "players ADD COLUMN owned_kits TEXT");
                     }
                 }
+                if (files.exists()) {
+                    try {
+                        moveFiles();
+                    } catch (Exception e) { // the database itself is fine; tried again at the next start
+                        plugin.getLogger().log(Level.SEVERE, "Could not move plugins/Soup/players to " + typeName(), e);
+                    }
+                }
                 return null;
-            }).get(20, TimeUnit.SECONDS);
+            }).get(30, TimeUnit.SECONDS);
             enabled = true;
         } catch (Exception e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
             plugin.getLogger().severe("Could not connect to " + typeName() + ": " + cause);
-            plugin.getLogger().severe("Stats, credits and bounties will NOT be saved until this is fixed (config.yml -> database).");
+            try {
+                thread.submit((Callable<Void>) () -> {
+                    closeQuietly();
+                    files.prepare();
+                    return null;
+                }).get(20, TimeUnit.SECONDS);
+                usesFiles = true;
+                enabled = true;
+                plugin.getLogger().warning("Stats are saved in plugins/Soup/players instead, and move to " + (mysql ? "MySQL" : "SQLite")
+                        + " by themselves once it works.");
+            } catch (Exception f) {
+                plugin.getLogger().log(Level.SEVERE, "Stats, credits and bounties will NOT be saved: plugins/Soup can't be written either.", f);
+            }
         }
         return enabled;
+    }
+
+    /** Players who are already in the database keep what is there. */
+    private void moveFiles() throws Exception {
+        int moved = 0;
+        for (PlayerData d : files.all()) {
+            if (query("SELECT " + COLUMNS + " FROM " + prefix + "players WHERE uuid=?", d.uuid.toString()) != null) continue;
+            write(java.util.Collections.singletonList(d));
+            moved++;
+        }
+        Map<UUID, Object[]> known = readBounties();
+        for (Map.Entry<UUID, Object[]> e : files.loadBounties().entrySet()) {
+            if (!known.containsKey(e.getKey())) writeBounty(e.getKey(), (String) e.getValue()[0], (long) e.getValue()[1]);
+        }
+        files.retire();
+        plugin.getLogger().info("Moved the stats of " + moved + " players from files to " + typeName() + ".");
     }
 
     private Connection connection() throws Exception {
@@ -119,6 +158,11 @@ public final class Database {
             File file = new File(plugin.getDataFolder(), "soup.db");
             plugin.getDataFolder().mkdirs();
             url = "jdbc:sqlite:" + file.getPath();
+            // SQLite unpacks a library and runs it, which many hosts (Pterodactyl too) don't allow in /tmp
+            if (System.getProperty("org.sqlite.tmpdir") == null) {
+                File nativeFolder = new File(plugin.getDataFolder(), "native");
+                if (nativeFolder.isDirectory() || nativeFolder.mkdirs()) System.setProperty("org.sqlite.tmpdir", nativeFolder.getAbsolutePath());
+            }
             // part of every 1.7 / 1.8 CraftBukkit, Spigot and Paper jar
             driver = (Driver) Class.forName("org.sqlite.JDBC").getDeclaredConstructor().newInstance();
         }
@@ -139,13 +183,14 @@ public final class Database {
 
     /** Waits for the row. A new player gets null. Throws when the database can't answer. */
     public PlayerData loadBlocking(UUID uuid) throws Exception {
-        return thread.submit(() -> query("SELECT " + COLUMNS + " FROM " + prefix + "players WHERE uuid=?", uuid.toString()))
+        return thread.submit(() -> usesFiles ? files.load(uuid)
+                        : query("SELECT " + COLUMNS + " FROM " + prefix + "players WHERE uuid=?", uuid.toString()))
                 .get(10, TimeUnit.SECONDS);
     }
 
     /** Case-insensitive lookup by name, used for offline bounties and /soup credits. */
     public Future<PlayerData> findByName(String name) {
-        return thread.submit(() -> query("SELECT " + COLUMNS + " FROM " + prefix
+        return thread.submit(() -> usesFiles ? files.findByName(name) : query("SELECT " + COLUMNS + " FROM " + prefix
                 + "players WHERE LOWER(name)=? ORDER BY last_login DESC", name.toLowerCase(Locale.ROOT)));
     }
 
@@ -179,7 +224,13 @@ public final class Database {
 
     public void save(List<PlayerData> copies) {
         if (!enabled || copies.isEmpty()) return;
-        run("save players", () -> {
+        run("save players", () -> write(copies));
+    }
+
+    private void write(List<PlayerData> copies) throws Exception {
+        if (usesFiles) {
+            for (PlayerData d : copies) files.save(d);
+        } else {
             Connection c = connection();
             c.setAutoCommit(false);
             // REPLACE works on both MySQL and the old SQLite that ships with 1.8
@@ -207,12 +258,19 @@ public final class Database {
             } finally {
                 c.setAutoCommit(true);
             }
-        });
+        }
     }
 
     /** Changes the credits of someone who is offline. */
     public void setCreditsOffline(UUID uuid, long credits) {
         if (enabled) run("set credits", () -> {
+            if (usesFiles) {
+                PlayerData d = files.load(uuid);
+                if (d == null) return;
+                d.credits = credits;
+                files.save(d);
+                return;
+            }
             try (PreparedStatement ps = connection().prepareStatement("UPDATE " + prefix + "players SET credits=? WHERE uuid=?")) {
                 ps.setLong(1, credits);
                 ps.setString(2, uuid.toString());
@@ -228,37 +286,46 @@ public final class Database {
         Map<UUID, Object[]> out = new LinkedHashMap<>();
         if (!enabled) return out;
         try {
-            return thread.submit(() -> {
-                try (Statement s = connection().createStatement();
-                     ResultSet rs = s.executeQuery("SELECT uuid,name,amount FROM " + prefix + "bounties")) {
-                    while (rs.next()) out.put(UUID.fromString(rs.getString(1)), new Object[]{rs.getString(2), rs.getLong(3)});
-                }
-                return out;
-            }).get(15, TimeUnit.SECONDS);
+            return thread.submit(() -> usesFiles ? files.loadBounties() : readBounties()).get(15, TimeUnit.SECONDS);
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Could not load bounties", e);
             return out;
         }
     }
 
+    private Map<UUID, Object[]> readBounties() throws Exception {
+        Map<UUID, Object[]> out = new LinkedHashMap<>();
+        try (Statement s = connection().createStatement();
+             ResultSet rs = s.executeQuery("SELECT uuid,name,amount FROM " + prefix + "bounties")) {
+            while (rs.next()) out.put(UUID.fromString(rs.getString(1)), new Object[]{rs.getString(2), rs.getLong(3)});
+        }
+        return out;
+    }
+
     /** amount 0 removes the bounty. */
     public void saveBounty(UUID uuid, String name, long amount) {
         if (!enabled) return;
-        run("save bounty", () -> {
-            if (amount <= 0) {
-                try (PreparedStatement ps = connection().prepareStatement("DELETE FROM " + prefix + "bounties WHERE uuid=?")) {
-                    ps.setString(1, uuid.toString());
-                    ps.executeUpdate();
-                }
-                return;
-            }
-            try (PreparedStatement ps = connection().prepareStatement("REPLACE INTO " + prefix + "bounties (uuid,name,amount) VALUES (?,?,?)")) {
+        run("save bounty", () -> writeBounty(uuid, name, amount));
+    }
+
+    private void writeBounty(UUID uuid, String name, long amount) throws Exception {
+        if (usesFiles) {
+            files.saveBounty(uuid, name, amount);
+            return;
+        }
+        if (amount <= 0) {
+            try (PreparedStatement ps = connection().prepareStatement("DELETE FROM " + prefix + "bounties WHERE uuid=?")) {
                 ps.setString(1, uuid.toString());
-                ps.setString(2, name);
-                ps.setLong(3, amount);
                 ps.executeUpdate();
             }
-        });
+            return;
+        }
+        try (PreparedStatement ps = connection().prepareStatement("REPLACE INTO " + prefix + "bounties (uuid,name,amount) VALUES (?,?,?)")) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, name);
+            ps.setLong(3, amount);
+            ps.executeUpdate();
+        }
     }
 
     // ------------------------------------------------------------------ plumbing
@@ -271,11 +338,11 @@ public final class Database {
         thread.execute(() -> {
             try {
                 work.run();
-            } catch (Exception first) {
+            } catch (Throwable first) {
                 closeQuietly(); // dropped connection: one more try on a new one
                 try {
                     work.run();
-                } catch (Exception e) {
+                } catch (Throwable e) {
                     plugin.getLogger().log(Level.SEVERE, "Database error (" + what + ")", e);
                 }
             }

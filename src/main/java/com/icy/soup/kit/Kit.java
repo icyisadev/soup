@@ -4,7 +4,9 @@ import com.icy.soup.ability.Ability;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class Kit {
 
@@ -25,6 +27,8 @@ public final class Kit {
     public List<ItemStack> items;
     public List<PotionEffect> effects;
     public boolean fillSoup;
+    /** Text in the Kit Selector for each state, made when it is first needed. */
+    final Map<String, List<String>> lore = new HashMap<>();
 
     public Kit(String id) {
         this.id = id;
