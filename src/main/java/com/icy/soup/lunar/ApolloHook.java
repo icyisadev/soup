@@ -112,7 +112,7 @@ public final class ApolloHook extends LunarBase {
             if (BoltHook.isStaffMode(target)) continue; // Bolt draws [Mod-Mode] itself
             List<Component> lines = new ArrayList<>();
             for (String line : format) {
-                lines.add(LegacyComponentSerializer.legacySection().deserialize(CC.t(line
+                lines.add(LegacyComponentSerializer.legacySection().deserialize(CC.t(FlareHook.placeholders(line, target)
                         .replace("%rank_color%", FlareHook.rankColor(target))
                         .replace("%health%", String.valueOf((int) Math.ceil(target.getHealth())))
                         .replace("%player_name%", target.getName()))));

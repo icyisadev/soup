@@ -26,6 +26,7 @@ import com.icy.soup.perk.PerkManager;
 import com.icy.soup.profile.ProfileManager;
 import com.icy.soup.refill.RefillManager;
 import com.icy.soup.spawn.SpawnManager;
+import com.icy.soup.spawn.SpongeListener;
 import com.icy.soup.util.CC;
 import com.icy.soup.util.ConfigFile;
 import com.icy.soup.util.Reflect;
@@ -112,7 +113,7 @@ public final class Soup extends JavaPlugin {
         factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, perks, abilities, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
                 refill, new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }

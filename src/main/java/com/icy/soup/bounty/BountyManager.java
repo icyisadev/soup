@@ -48,11 +48,11 @@ public final class BountyManager {
         }
     }
 
-    /** /bounty add: works for anyone who has joined before, online or not. */
+    /** /bounty [add] <player> <amount>: works for anyone who has joined before, online or not. */
     public void add(Player from, String targetName, String amountText) {
         long amount;
         try {
-            amount = Long.parseLong(amountText.replace(",", ""));
+            amount = CC.amount(amountText);
         } catch (NumberFormatException e) {
             plugin.send(from, "Invalid-Amount");
             return;
@@ -91,6 +91,7 @@ public final class BountyManager {
         bounty.name = target.name;
         bounty.amount += amount;
         plugin.database().saveBounty(bounty.uuid, bounty.name, bounty.amount);
+        plugin.data().save(from);
         plugin.broadcast("Bounty", "%player%", target.name, "%amount%", CC.number(bounty.amount));
     }
 
@@ -100,6 +101,7 @@ public final class BountyManager {
         if (bounty == null) return;
         plugin.data().get(killer).credits += bounty.amount;
         plugin.database().saveBounty(bounty.uuid, bounty.name, 0);
+        plugin.data().save(killer);
         plugin.broadcast("Bounty-Claimed", "%killer%", killer.getName(), "%player%", victim.getName(), "%amount%", CC.number(bounty.amount));
     }
 
@@ -118,6 +120,10 @@ public final class BountyManager {
             Bounty b = sorted.get(current * PER_PAGE + i);
             menu.set(i, Items.head(b.name, "&6" + b.name, Arrays.asList("&8Bounty", "", "&fBounty: &6" + CC.number(b.amount), "",
                     "&eKill them for a reward.")), null);
+        }
+        if (sorted.isEmpty()) {
+            menu.set(13, Items.of(Material.PAPER, 0, "&cNo bounties", Arrays.asList("&7Nobody has a bounty right now.", "",
+                    "&eUse &f/bounty <player> <amount>", "&eto put one on someone.")), null);
         }
         ItemStack pane = Items.of(Material.STAINED_GLASS_PANE, 7, " ", null);
         for (int slot : new int[]{36, 37, 38, 42, 43, 44}) menu.set(slot, pane, null);

@@ -74,12 +74,13 @@ final class Board {
         shown = count;
     }
 
-    /** Colours a name with the rank colour. Players with the same colour share a team. */
+    /** Puts the prefix (the rank colour) right before a name. Players with the same one share a team. */
     void nametag(String name, String color) {
-        if (color.length() > 14) color = color.substring(0, 14);
+        if (color.length() > 16) color = color.substring(0, 16); // all that 1.7 and 1.8 allow
+        if (color.endsWith(String.valueOf(ChatColor.COLOR_CHAR))) color = color.substring(0, color.length() - 1);
         if (color.equals(tags.get(name))) return;
         String teamName = "nt" + color.replace(String.valueOf(ChatColor.COLOR_CHAR), "");
-        if (teamName.length() > 16) teamName = teamName.substring(0, 16);
+        if (teamName.length() > 16) teamName = "nt" + Integer.toHexString(color.hashCode());
         Team team = scoreboard.getTeam(teamName);
         if (team == null) {
             team = scoreboard.registerNewTeam(teamName);

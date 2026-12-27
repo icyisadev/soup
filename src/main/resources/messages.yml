@@ -25,7 +25,7 @@ Spawn-Closed: "&cUse /spawn to go back to spawn."
 Setup-Needed: "&eSoup needs a spawn: use &f/setspawn&e, then &f/f wand &eand &f/f claimfor Spawn&e."
 
 # Bounties
-Bounty-Usage: "&cUsage: /bounty add <player> <amount>"
+Bounty-Usage: "&cUsage: /bounty <player> <amount>"
 Bounty-Self: "&cYou can't put a bounty on yourself."
 Bounty-Minimum: "&cThe lowest bounty is %amount%."
 Bounty-Claimed: "&8&l[&6&lBOUNTY&8&l] &6%killer% &fclaimed the &6%amount% &fbounty on &6%player%"
@@ -35,6 +35,8 @@ Player-Not-Found: "&c%player% has never joined."
 
 # Fighting
 Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
+# Sent to whoever died
+Kill-Recap: "&8&l[&c&lKILL RECAP&8&l] &c%killer% &7had &b%soups% soups &7and &6%hearts% hearts &7remaining."
 Level-Up: "&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)"
 
 # Perks

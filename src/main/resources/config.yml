@@ -49,6 +49,12 @@ spawn:
   # Jumping down out of spawn doesn't hurt
   no-fall-damage-when-leaving: true
 
+# Stepping on a sponge block throws you straight up, without fall damage.
+sponge:
+  enabled: true
+  # 1 = 6 blocks high, 1.5 = 12, 2 = 20
+  power: 1.5
+
 # Players who left spawn can't walk back in, they use /spawn.
 spawn-border:
   enabled: true
@@ -81,9 +87,9 @@ lunar:
   # Only with Apollo-Bukkit; without it, Flare's own Lunar nametags are used
   nametags:
     enabled: true
-    # Bottom line first. Placeholders: %rank_color% %player_name% %health%
+    # Bottom line first. Placeholders: %flare_rank_color% %player_name% %health%
     lines:
-      - "%rank_color%%player_name%"
+      - "%flare_rank_color%%player_name%"
 
 refill:
   sign:

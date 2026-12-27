@@ -1,4 +1,4 @@
-file-version: 2
+file-version: 3
 enabled: true
 title: "&b&lSoupPvP"
 # Max 15 lines, about 26 visible characters each.
@@ -26,8 +26,9 @@ formats:
   spawn: "&fSpawn: &a%time%"
 
 nametags:
-  # Names in the colour of the Flare rank
   enabled: true
+  # Right before the name, max 16 characters with colours. Works without PlaceholderAPI; with it, any placeholder does.
+  prefix: "%flare_rank_color%"
   # Live health under the name: 20 = 10 hearts
   hearts: true
   heart-symbol: "&c❤"

@@ -82,6 +82,12 @@ public final class DataManager implements Listener {
         plugin.database().save(copies);
     }
 
+    /** Right now, for payments that must not be lost in a crash. */
+    public void save(Player player) {
+        PlayerData data = online.get(player.getUniqueId());
+        if (data != null && !failed.contains(data.uuid)) plugin.database().save(java.util.Collections.singletonList(data.copy()));
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || !plugin.database().isEnabled()) return;

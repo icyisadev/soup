@@ -50,6 +50,7 @@ public final class Commands implements TabExecutor {
             case "bounty":
                 if (args.length == 0) plugin.bounties().open(player, 0);
                 else if (args.length == 3 && args[0].equalsIgnoreCase("add")) plugin.bounties().add(player, args[1], args[2]);
+                else if (args.length == 2 && !args[0].equalsIgnoreCase("add")) plugin.bounties().add(player, args[0], args[1]);
                 else plugin.send(player, "Bounty-Usage");
                 break;
             case "claim":
@@ -141,7 +142,7 @@ public final class Commands implements TabExecutor {
     private void credits(CommandSender sender, String action, String name, String amountText) {
         long amount;
         try {
-            amount = Long.parseLong(amountText.replace(",", ""));
+            amount = CC.amount(amountText);
             if (amount < 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
             plugin.send(sender, "Invalid-Amount");
@@ -169,8 +170,10 @@ public final class Commands implements TabExecutor {
         String last = args[args.length - 1];
         switch (command.getName().toLowerCase(Locale.ROOT)) {
             case "bounty":
-                if (args.length == 1) options.add("add");
-                else if (args.length == 2) return BountyManager.onlineNames(last, sender instanceof Player ? (Player) sender : null);
+                if (args.length == 1) {
+                    options.add("add");
+                    options.addAll(BountyManager.onlineNames(last, sender instanceof Player ? (Player) sender : null));
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("add")) return BountyManager.onlineNames(last, sender instanceof Player ? (Player) sender : null);
                 break;
             case "claim":
                 if (args.length == 1 && sender.hasPermission("soup.claim")) options.addAll(Arrays.asList("wand", "spawn", "warzone", "remove", "list"));

@@ -40,6 +40,18 @@ public final class CC {
         return sb.toString();
     }
 
+    /** 1500, 1,500, 1.5k or 2m; throws NumberFormatException for anything else. */
+    public static long amount(String s) {
+        String n = s.replace(",", "").toLowerCase(java.util.Locale.ROOT);
+        long unit = n.endsWith("k") ? 1_000 : n.endsWith("m") ? 1_000_000 : 1;
+        if (unit == 1) return Long.parseLong(n);
+        try {
+            return new java.math.BigDecimal(n.substring(0, n.length() - 1)).multiply(java.math.BigDecimal.valueOf(unit)).longValueExact();
+        } catch (ArithmeticException e) { // 1.23456k
+            throw new NumberFormatException(s);
+        }
+    }
+
     /** Seconds left, rounded up, as 00:15. */
     public static String clock(long millis) {
         long s = Math.max(0, (millis + 999) / 1000);

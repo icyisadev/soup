@@ -22,6 +22,8 @@ import java.util.UUID;
 /** scoreboard.yml, nametags and hearts. */
 public final class BoardManager implements Listener {
 
+    private static final String NAMETAG = "%flare_rank_color%";
+
     private final Soup plugin;
     private final ConfigFile file;
     private final Map<UUID, Board> boards = new HashMap<>();
@@ -40,6 +42,9 @@ public final class BoardManager implements Listener {
             if (at < 0) return;
             lines.addAll(at + 1, java.util.Arrays.asList("%primary%", "%secondary%"));
             y.set("lines", lines);
+        });
+        file.upgrade(3, y -> {
+            if (!y.isSet("nametags.prefix")) y.set("nametags.prefix", NAMETAG);
         });
     }
 
@@ -67,8 +72,9 @@ public final class BoardManager implements Listener {
         boolean hearts = y.getBoolean("nametags.hearts", true);
         String symbol = CC.t(y.getString("nametags.heart-symbol", "&c\u2764"));
         if (names && y.getBoolean("nametags.enabled", true)) {
+            String prefix = y.getString("nametags.prefix", NAMETAG);
             for (Player p : Bukkit.getOnlinePlayers()) {
-                String color = CC.t(FlareHook.rankColor(p));
+                String color = CC.t(FlareHook.placeholders(prefix, p));
                 if (color.equals(colors.put(p.getName(), color))) continue;
                 for (Board b : boards.values()) if (b.hasNames) b.nametag(p.getName(), color);
             }

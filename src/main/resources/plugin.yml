@@ -4,7 +4,7 @@ main: com.icy.soup.Soup
 author: Icy
 description: soup practice
 depend: [Bolt]
-softdepend: [Flare, Apollo-Bukkit, ViaVersion, ProtocolSupport]
+softdepend: [Flare, PlaceholderAPI, Apollo-Bukkit, ViaVersion, ProtocolSupport]
 
 commands:
   spawn:
@@ -15,7 +15,7 @@ commands:
     usage: /setspawn
   bounty:
     description: See bounties, or put one on a player
-    usage: /bounty [add <player> <amount>]
+    usage: /bounty [<player> <amount>]
     aliases: [bounties]
   faction:
     description: Edit Spawn, Warzone and other claimed land

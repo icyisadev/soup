@@ -23,7 +23,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | Command | Permission | |
 | --- | --- | --- |
 | `/spawn` | | Teleport after 5 seconds, cancelled by moving |
-| `/bounty`, `/bounty add <player> <amount>` | | Bounty List, or add one with credits |
+| `/bounty`, `/bounty <player> <amount>` | | Bounty List, or add one with credits |
 | `/setspawn` | `soup.setspawn` (op) | |
 | `/f show <faction>`, `/f list`, `/f map` | | Look at claimed land |
 | `/f editor` | `soup.claim` (op) | Menu for everything below: create, rename, type, land, disband |
@@ -38,6 +38,8 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 40 kits, all in `kits.yml`: motto, description, gear, effects, price, rarity, ability items, cooldowns and strengths.
 `menu:` at the top of that file is the text players see when they hover over a kit. Left click in the Kit Selector equips (or buys) a kit, right click previews it. A kit with `price: 0` is free.
 Abilities don't work in spawn and never hit anyone there. Blocks they make replace only air and disappear again.
+
+Sponge blocks are launch pads: stepping on one throws you straight up, without fall damage (`sponge:` in `config.yml`).
 
 `perks.yml` has 13 perks. `max-active` is how many a player can have on at once.
 

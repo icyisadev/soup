@@ -167,6 +167,7 @@ public final class CombatManager implements Listener {
         dead.deaths++;
         if (!plugin.perks().saveStreak(victim)) dead.killstreak = 0;
         if (killer == null || killer.equals(victim)) return;
+        recap(victim, killer);
         plugin.perks().onKilledBy(victim, killer);
 
         PlayerData data = plugin.data().get(killer);
@@ -183,6 +184,18 @@ public final class CombatManager implements Listener {
         int level = plugin.levels().of(data);
         if (level > levelBefore) plugin.send(killer, "Level-Up", "%level%", plugin.levels().display(level),
                 "%kills_to_next%", CC.number(plugin.levels().left(data)));
+    }
+
+    /** What the killer had left, before their perks give them something back. */
+    private void recap(Player victim, Player killer) {
+        int soups = 0;
+        for (ItemStack item : killer.getInventory().getContents()) {
+            if (!Items.isEmpty(item) && item.getType() == Material.MUSHROOM_SOUP) soups += item.getAmount();
+        }
+        // one decimal, rounded up so that nobody alive has 0 hearts; whole numbers without ".0"
+        String hearts = java.math.BigDecimal.valueOf(killer.getHealth() / 2).setScale(1, java.math.RoundingMode.UP).toPlainString();
+        plugin.send(victim, "Kill-Recap", "%killer%", killer.getName(), "%soups%", String.valueOf(soups),
+                "%hearts%", hearts.endsWith(".0") ? hearts.substring(0, hearts.length() - 2) : hearts);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

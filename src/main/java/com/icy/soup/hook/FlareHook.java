@@ -11,6 +11,7 @@ import java.lang.reflect.Method;
 public final class FlareHook {
 
     private static Method apply;
+    private static Method setPlaceholders;
     private static Class<?> rankModule;
     private static Class<?> twoFactorModule;
 
@@ -47,6 +48,21 @@ public final class FlareHook {
             return out == null ? "" : (String) out;
         } catch (Throwable t) {
             return "";
+        }
+    }
+
+    /** Fills %flare_...% and, with PlaceholderAPI installed, every other placeholder. */
+    public static String placeholders(String text, Player player) {
+        if (text.contains("%flare_rank_color%")) text = text.replace("%flare_rank_color%", rankColor(player)); // also without PlaceholderAPI
+        if (text.contains("%flare_rank_prefix%")) text = text.replace("%flare_rank_prefix%", apply("{rank_prefix}", player));
+        if (text.indexOf('%') < 0 || !Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return text;
+        try {
+            if (setPlaceholders == null) {
+                setPlaceholders = Class.forName("me.clip.placeholderapi.PlaceholderAPI").getMethod("setPlaceholders", Player.class, String.class);
+            }
+            return (String) setPlaceholders.invoke(null, player, text);
+        } catch (Throwable t) {
+            return text;
         }
     }
 
