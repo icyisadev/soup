@@ -54,6 +54,11 @@ public final class CombatManager implements Listener {
         return left(player) > 0;
     }
 
+    public void untag(Player player) {
+        tagged.remove(player.getUniqueId());
+        lastHitBy.remove(player.getUniqueId());
+    }
+
     private void tag(Player player) {
         long seconds = plugin.config().getLong("combat.seconds", 15);
         if (seconds <= 0) return;
@@ -181,6 +186,7 @@ public final class CombatManager implements Listener {
         plugin.send(killer, "Kill", "%player%", victim.getName(), "%credits%", CC.number(credits));
         plugin.perks().onKill(killer);
         plugin.bounties().claim(killer, victim);
+        plugin.streaks().onKill(killer, data.killstreak);
         int level = plugin.levels().of(data);
         if (level > levelBefore) plugin.send(killer, "Level-Up", "%level%", plugin.levels().display(level),
                 "%kills_to_next%", CC.number(plugin.levels().left(data)));

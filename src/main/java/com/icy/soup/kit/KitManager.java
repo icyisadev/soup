@@ -291,6 +291,7 @@ public final class KitManager {
         for (int i = 0; i < 36; i++) inv.setItem(i, items[i]);
         plugin.abilities().setKit(player, kit);
         for (PotionEffect e : kit.effects) player.addPotionEffect(e, true);
+        plugin.perks().onEquip(player);
         inv.setHeldItemSlot(0);
         player.updateInventory();
         plugin.send(player, "Kit-Equipped", "%kit%", kit.name);

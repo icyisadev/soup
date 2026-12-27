@@ -11,6 +11,7 @@ import com.icy.soup.util.Items;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -20,6 +21,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
@@ -34,6 +36,7 @@ public final class PerkManager implements Listener {
 
     private static final String[] NEW = {"sore-loser", "stunt-devil", "elemental-switch", "regeneration", "relinquish",
             "automatic-soup", "killstreak-saver"};
+    private static final String[] NEW_IN_3 = {"high-roller", "life-support", "teleport", "anchor", "combo", "ninja"};
     private static final Random RANDOM = new Random();
 
     private final Soup plugin;
@@ -46,6 +49,9 @@ public final class PerkManager implements Listener {
         this.file = new ConfigFile(plugin, "perks.yml", true);
         file.upgrade(2, y -> {
             for (String id : NEW) if (!y.isSet("perks." + id)) file.copyDefault("perks." + id);
+        });
+        file.upgrade(3, y -> {
+            for (String id : NEW_IN_3) if (!y.isSet("perks." + id)) file.copyDefault("perks." + id);
         });
     }
 
@@ -66,6 +72,27 @@ public final class PerkManager implements Listener {
         if (!plugin.data().get(player).activePerks.contains(id)) return false;
         ConfigurationSection c = perk(id);
         return c != null && c.getBoolean("enabled", true);
+    }
+
+    /** A setting of a perk they have on. */
+    double number(String id, String key, double otherwise) {
+        ConfigurationSection c = perk(id);
+        return c == null ? otherwise : c.getDouble(key, otherwise);
+    }
+
+    /** High Roller, whenever a kit is put on. */
+    public void onEquip(Player player) {
+        if (!has(player, "high-roller")) return;
+        int sharpness = (int) number("high-roller", "value", 2);
+        for (int i = 0; i < 36; i++) {
+            ItemStack item = player.getInventory().getItem(i);
+            if (Items.isEmpty(item) || !(item.getType().name().endsWith("_SWORD") || item.getType().name().endsWith("_AXE"))) continue;
+            if (item.getEnchantmentLevel(Enchantment.DAMAGE_ALL) >= sharpness) continue;
+            item.addUnsafeEnchantment(Enchantment.DAMAGE_ALL, sharpness);
+            player.getInventory().setItem(i, item);
+        }
+        int fatigue = (int) number("high-roller", "fatigue", 4);
+        if (fatigue > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_DIGGING, Integer.MAX_VALUE, fatigue - 1, true), true);
     }
 
     public void openMenu(Player player) {
@@ -92,9 +119,12 @@ public final class PerkManager implements Listener {
                 lore.add("&fPrice: &b" + CC.number(c.getLong("price")) + " credits");
                 lore.add(data.credits >= c.getLong("price") ? "&eClick to buy" : "&cYou can't afford this");
             }
-            Material type = Material.matchMaterial(c.getString("icon", "PAPER"));
-            ItemStack icon = Items.of(type == null ? Material.PAPER : type, 0, c.getString("name", id), lore);
+            String[] type = c.getString("icon", "PAPER").split(":");
+            Material material = Material.matchMaterial(type[0]);
+            int durability = type.length > 1 && type[1].matches("\\d{1,5}") ? Integer.parseInt(type[1]) : 0;
+            ItemStack icon = Items.of(material == null ? Material.PAPER : material, durability, c.getString("name", id), lore);
             if (active) Items.glow(icon);
+            Items.onlyLore(icon);
             int slot = c.getInt("slot", -1);
             if (slot < 0 || slot >= 36) continue;
             menu.set(slot, icon, e -> {

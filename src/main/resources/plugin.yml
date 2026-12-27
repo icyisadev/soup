@@ -17,6 +17,10 @@ commands:
     description: See bounties, or put one on a player
     usage: /bounty [<player> <amount>]
     aliases: [bounties]
+  killstreak:
+    description: Your killstreak and its rewards
+    usage: /killstreak
+    aliases: [streak]
   faction:
     description: Edit Spawn, Warzone and other claimed land
     usage: /f help

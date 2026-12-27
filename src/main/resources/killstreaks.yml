@@ -1,0 +1,88 @@
+# /killstreak (or /streak). A reward is given on its own when a player reaches that many kills without dying.
+#
+# type: what it does, with its own settings:
+#   repair        armor and weapons as good as new (only useful with kits-never-break: false in config.yml)
+#   item          item: same format as in kits.yml
+#   effect        effect: TYPE level, seconds
+#   guard         a zombie in diamond armor that fights for them: seconds, health
+#   horse         seconds
+#   nuke          kills everyone around them: radius, delay (seconds)
+#   celebration   a dance in the air, then back to spawn: credits, seconds
+# The menu has room for 8 rewards. Placeholders everywhere: %killstreak% %best_killstreak% %player_name% %kills%
+file-version: 1
+title: "&9&oKillstreak Rewards"
+
+head:
+  name: "&9%player_name%"
+  lore:
+    - "&aYour Current Streak: &d%killstreak%"
+    - "&aYour Best Streak: &d%best_killstreak%"
+
+info:
+  icon: COAL_BLOCK
+  name: "&9KillStreak Rewards"
+  lore:
+    - "&7Make killstreaks to gain epic rewards!"
+    - "&7Can you reach final 100 KillStreak?"
+    - ""
+    - "&aYour Current Streak: &d%killstreak%"
+
+rewards:
+  full-repair-1:
+    kills: 5
+    type: repair
+    icon: IRON_INGOT
+    name: "&8[&9Full Repair I&8]"
+    lore: ["&eFully repair your armor!", "", "&cKillStreak Required: &d%kills%"]
+  golden-blessing:
+    kills: 10
+    type: item
+    item: "GOLDEN_APPLE 8"
+    icon: GOLDEN_APPLE
+    name: "&8[&9Golden Blessing&8]"
+    lore: ["&eGet 8 Golden Apples!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+  strong-will:
+    kills: 15
+    type: effect
+    effect: "DAMAGE_RESISTANCE 1"
+    seconds: 300
+    icon: CHAINMAIL_CHESTPLATE
+    name: "&8[&9Strong Will&8]"
+    lore: ["&eGain Resistance 1 for 5 minutes!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+  full-repair-2:
+    kills: 20
+    type: repair
+    icon: IRON_INGOT
+    name: "&8[&9Full Repair II&8]"
+    lore: ["&eFully repair your armor!", "", "&cKillStreak Required: &d%kills%"]
+  security-guard:
+    kills: 30
+    type: guard
+    seconds: 120
+    health: 40
+    icon: DIAMOND_CHESTPLATE
+    name: "&8[&9Security Guard&8]"
+    lore: ["&eSummon a Security guard that fights", "&efor you for 2 Minutes!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+  rider:
+    kills: 40
+    type: horse
+    seconds: 120
+    icon: SADDLE
+    name: "&8[&9Rider&8]"
+    lore: ["&eYou can ride a horse for 2 minutes!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+  tactical-nuke:
+    kills: 50
+    type: nuke
+    radius: 30
+    delay: 3
+    icon: TNT
+    name: "&8[&9Tactical Nuke&8]"
+    lore: ["&eCall a Tactical Nuke that kills all players in", "&ea 30 block radius around you!", "&aApplies &7a &6Lava &7Particle Trail to you!", "", "&cKillStreak Required: &d%kills%"]
+  godlike-celebration:
+    kills: 100
+    type: celebration
+    credits: 1000
+    seconds: 5
+    icon: NETHER_STAR
+    name: "&8[&9Godlike Celebration&8]"
+    lore: ["&eMake a victory dance in air and gain 1000 Credits", "&eas reward and instantly teleport to spawn to celebrate!", "", "&cKillStreak Required: &d%kills%"]

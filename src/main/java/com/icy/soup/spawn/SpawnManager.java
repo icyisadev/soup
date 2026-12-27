@@ -134,13 +134,17 @@ public final class SpawnManager implements Listener {
                 cancelWarmup(player, "Moved");
             } else if (System.currentTimeMillis() >= w.ends) {
                 warmups.remove(uuid);
-                Location spawn = location();
-                if (spawn != null && player.teleport(spawn)) {
-                    toSpawn(player);
-                    plugin.send(player, "Spawn");
-                }
+                if (teleport(player)) plugin.send(player, "Spawn");
             }
         }
+    }
+
+    /** Right away, without a countdown. */
+    public boolean teleport(Player player) {
+        Location spawn = location();
+        if (spawn == null || !player.teleport(spawn)) return false;
+        toSpawn(player);
+        return true;
     }
 
     /** Looking around is fine, walking or being pushed is not. */

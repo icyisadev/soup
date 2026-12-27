@@ -16,11 +16,13 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Creature;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Silverfish;
 import org.bukkit.entity.Snowball;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -83,7 +85,7 @@ public final class AbilityManager implements Listener {
     private final Map<UUID, Long> softLanding = new HashMap<>();
     /** Anchors who were hit a moment ago. */
     private final Map<UUID, Long> anchored = new HashMap<>();
-    private final Set<Silverfish> swarm = new HashSet<>();
+    private final Set<Creature> swarm = new HashSet<>();
     /** True while an ability deals damage, so that it doesn't count as a sword hit. */
     private boolean dealing;
 
@@ -101,7 +103,7 @@ public final class AbilityManager implements Listener {
 
     public void stop() {
         blocks.clearAll();
-        for (Silverfish s : swarm) s.remove();
+        for (Creature s : swarm) s.remove();
         swarm.clear();
     }
 
@@ -167,7 +169,8 @@ public final class AbilityManager implements Listener {
         return true;
     }
 
-    private boolean canUse(Player player) {
+    /** Out of spawn with a kit on, alive and free to act. */
+    public boolean isFighting(Player player) {
         return fighters.containsKey(player.getUniqueId()) && isTarget(player) && !BoltHook.isFrozen(player);
     }
 
@@ -177,7 +180,7 @@ public final class AbilityManager implements Listener {
                 && !plugin.claims().isSpawn(player.getLocation()) && !BoltHook.isVanished(player);
     }
 
-    private List<Player> enemies(Player of, Location around, double radius) {
+    public List<Player> enemies(Player of, Location around, double radius) {
         List<Player> out = new ArrayList<>();
         for (Player p : around.getWorld().getPlayers()) {
             if (p != of && p.getLocation().distanceSquared(around) <= radius * radius && isTarget(p)) out.add(p);
@@ -205,7 +208,11 @@ public final class AbilityManager implements Listener {
         return true;
     }
 
-    private void hurt(Player victim, double damage, Player by) {
+    public boolean isDealing() {
+        return dealing;
+    }
+
+    public void hurt(Player victim, double damage, Player by) {
         dealing = true;
         try {
             victim.damage(damage, by);
@@ -271,13 +278,13 @@ public final class AbilityManager implements Listener {
             if (a.item == null || a.item.getType() != held.getType() || a.item.getDurability() != held.getDurability()) continue;
             if (a.type.isPassive() || a.type == Type.BACKSTAB || a.type == Type.FISHING_ROD || a.type == Type.GRAPPLER) return;
             boolean thrown = a.type == Type.ENDERPEARL || a.type == Type.SWITCHEROO;
-            if (thrown && canUse(player) && !cooling(player, a)) {
+            if (thrown && isFighting(player) && !cooling(player, a)) {
                 if (a.type == Type.ENDERPEARL) startCooldown(player, a);
                 return; // the game throws it
             }
             event.setCancelled(true);
             Bukkit.getScheduler().runTask(plugin, player::updateInventory);
-            if (!thrown && canUse(player) && !cooling(player, a) && use(player, a)) startCooldown(player, a);
+            if (!thrown && isFighting(player) && !cooling(player, a) && use(player, a)) startCooldown(player, a);
             return;
         }
     }
@@ -288,7 +295,7 @@ public final class AbilityManager implements Listener {
         Fighter f = fighters.get(player.getUniqueId());
         if (f == null || !event.isSneaking()) return;
         for (Ability a : f.kit.abilities) {
-            if (a.type.isSneak() && left(player, a.type) <= 0 && canUse(player) && use(player, a)) startCooldown(player, a);
+            if (a.type.isSneak() && left(player, a.type) <= 0 && isFighting(player) && use(player, a)) startCooldown(player, a);
         }
     }
 
@@ -320,7 +327,7 @@ public final class AbilityManager implements Listener {
                 Set<UUID> burnt = new HashSet<>();
                 for (int i = 0; i <= 12; i += 3) {
                     Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                        if (!player.isOnline() || !canUse(player)) return;
+                        if (!player.isOnline() || !isFighting(player)) return;
                         player.getWorld().playEffect(player.getLocation(), Effect.MOBSPAWNER_FLAMES, 0);
                         for (Player p : enemies(player, player.getLocation(), 2.5)) if (burnt.add(p.getUniqueId())) burn(p, player, a.ticks("fire-seconds", 4));
                     }, i);
@@ -540,7 +547,7 @@ public final class AbilityManager implements Listener {
         Ability a = ability(player, Type.FISHING_ROD);
         if (a == null) a = ability(player, Type.GRAPPLER);
         if (a == null) return;
-        if (!canUse(player) || cooling(player, a)) {
+        if (!isFighting(player) || cooling(player, a)) {
             event.setCancelled(true);
             if (event.getState() != PlayerFishEvent.State.FISHING) event.getHook().remove();
             return;
@@ -687,10 +694,10 @@ public final class AbilityManager implements Listener {
     public void onHurt(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player)) return;
         Player victim = (Player) event.getEntity();
-        if (has(victim, Type.ANCHOR)) anchored.put(victim.getUniqueId(), System.currentTimeMillis() + 150);
+        if (has(victim, Type.ANCHOR) || plugin.perks().has(victim, "anchor")) anchored.put(victim.getUniqueId(), System.currentTimeMillis() + 150);
         Ability berserk = ability(victim, Type.BERSERK);
         if (berserk != null) Bukkit.getScheduler().runTask(plugin, () -> { // once the damage is dealt
-            if (victim.isOnline() && !victim.isDead() && victim.getHealth() <= berserk.number("hearts", 4) * 2 && canUse(victim)) {
+            if (victim.isOnline() && !victim.isDead() && victim.getHealth() <= berserk.number("hearts", 4) * 2 && isFighting(victim)) {
                 effect(victim, PotionEffectType.INCREASE_DAMAGE, berserk.ticks("seconds", 4), 0);
             }
         });
@@ -718,7 +725,7 @@ public final class AbilityManager implements Listener {
         if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player)) return;
         Player player = (Player) event.getEntity();
         Ability stomp = ability(player, Type.STOMP);
-        if (stomp != null && canUse(player)) {
+        if (stomp != null && isFighting(player)) {
             double damage = Math.min(stomp.number("max-damage", 12), event.getDamage() * stomp.number("multiplier", 1));
             event.setCancelled(true);
             sound(player.getLocation(), "ANVIL_LAND", 1f);
@@ -735,7 +742,7 @@ public final class AbilityManager implements Listener {
     private void tickWater() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             Material m = p.getLocation().getBlock().getType();
-            if ((m == Material.WATER || m == Material.STATIONARY_WATER) && has(p, Type.WATER_WEAKNESS) && canUse(p)
+            if ((m == Material.WATER || m == Material.STATIONARY_WATER) && has(p, Type.WATER_WEAKNESS) && isFighting(p)
                     && !p.hasPotionEffect(PotionEffectType.POISON)) {
                 effect(p, PotionEffectType.POISON, 60, 0);
             }
@@ -746,10 +753,35 @@ public final class AbilityManager implements Listener {
         return swarmling.hasMetadata(OWNER) ? Bukkit.getPlayer((UUID) swarmling.getMetadata(OWNER).get(0).value()) : null;
     }
 
+    /** The killstreak reward: goes after enemies like the silverfish do, and its kills count for the player. */
+    public void summonGuard(Player player, String name, double health, int ticks) {
+        Zombie guard = player.getWorld().spawn(player.getLocation(), Zombie.class);
+        guard.setMetadata(OWNER, new FixedMetadataValue(plugin, player.getUniqueId()));
+        guard.setBaby(false);
+        guard.setVillager(false);
+        guard.setCanPickupItems(false);
+        guard.setRemoveWhenFarAway(false);
+        guard.setMaxHealth(health);
+        guard.setHealth(health);
+        guard.setCustomName(CC.t(name + " &7" + player.getName()));
+        guard.setCustomNameVisible(true);
+        guard.getEquipment().setHelmet(new ItemStack(Material.DIAMOND_HELMET));
+        guard.getEquipment().setChestplate(new ItemStack(Material.DIAMOND_CHESTPLATE));
+        guard.getEquipment().setLeggings(new ItemStack(Material.DIAMOND_LEGGINGS));
+        guard.getEquipment().setBoots(new ItemStack(Material.DIAMOND_BOOTS));
+        guard.getEquipment().setItemInHand(new ItemStack(Material.STONE_SWORD));
+        swarm.add(guard);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            guard.remove();
+            swarm.remove(guard);
+        }, ticks);
+        tickSwarm();
+    }
+
     private void tickSwarm() {
-        for (Silverfish s : new ArrayList<>(swarm)) {
+        for (Creature s : new ArrayList<>(swarm)) {
             Player owner = owner(s);
-            if (owner == null || s.isDead()) {
+            if (owner == null || s.isDead() || (s instanceof Zombie && !isFighting(owner))) {
                 s.remove();
                 swarm.remove(s);
                 continue;
@@ -759,6 +791,9 @@ public final class AbilityManager implements Listener {
                 if (nearest == null || p.getLocation().distanceSquared(s.getLocation()) < nearest.getLocation().distanceSquared(s.getLocation())) nearest = p;
             }
             s.setTarget(nearest);
+            if (s instanceof Zombie && (s.getWorld() != owner.getWorld() || s.getLocation().distanceSquared(owner.getLocation()) > 20 * 20)) {
+                s.teleport(owner); // a guard stays close
+            }
         }
     }
 
@@ -787,7 +822,7 @@ public final class AbilityManager implements Listener {
     @EventHandler
     public void onUnload(ChunkUnloadEvent event) {
         if (swarm.isEmpty()) return;
-        for (Entity e : event.getChunk().getEntities()) if (e instanceof Silverfish && swarm.remove(e)) e.remove();
+        for (Entity e : event.getChunk().getEntities()) if (e instanceof Creature && swarm.remove(e)) e.remove();
     }
 
     @EventHandler

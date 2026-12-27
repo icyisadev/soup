@@ -39,7 +39,13 @@ Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
 Kill-Recap: "&8&l[&c&lKILL RECAP&8&l] &c%killer% &7had &b%soups% soups &7and &6%hearts% hearts &7remaining."
 Level-Up: "&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)"
 
+# Killstreaks
+Killstreak-Reward: "&8&l[&9&lKILLSTREAK&8&l] &fYou reached a killstreak of &d%killstreak% &fand got %reward%&f!"
+Killstreak-Celebration: "&8&l[&9&lKILLSTREAK&8&l] &d%player% &fis &9Godlike&f! They won &d%credits% &fcredits."
+Nuke-Warning: "&8&l[&c&lNUKE&8&l] &c%player% &7called a Tactical Nuke, get away in &c%time%&7!"
+
 # Perks
+Life-Support: "&dLife Support &fsaved you!"
 Perk-Bought: "&aBought %perk% &afor %price% credits."
 Perk-Enabled: "&aEnabled %perk%"
 Perk-Disabled: "&cDisabled %perk%"

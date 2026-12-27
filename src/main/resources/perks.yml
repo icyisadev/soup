@@ -1,6 +1,6 @@
 # Bought once with credits, then switched on and off in the Perks menu (36 slots).
 # value: what each perk does is in its lore. Set enabled: false to hide one.
-file-version: 2
+file-version: 3
 max-active: 2
 
 perks:
@@ -100,3 +100,53 @@ perks:
     name: "&bKillstreak Saver"
     lore: ["&7Upon death, your killstreak will be", "&7saved and this perk will be removed."]
     price: 100
+
+  high-roller:
+    slot: 28
+    icon: GOLD_INGOT
+    name: "&eHighRoller"
+    lore: ["&7Your swords and axes gain Sharpness II", "&7and you also receive Mining Fatigue IV."]
+    price: 1000
+    # sharpness level, and mining fatigue level (0 = none)
+    value: 2
+    fatigue: 4
+  life-support:
+    slot: 29
+    icon: "POTION:8261"
+    name: "&dLifeSupport"
+    lore: ["&7A &f%value%% &7chance to survive a fatal hit.", "&7Restores your health and grants Absorption."]
+    price: 1500
+    value: 20
+    health: 10
+    absorption-seconds: 10
+    # seconds before it can save them again
+    cooldown: 60
+  teleport:
+    slot: 30
+    icon: ENDER_PEARL
+    name: "&5Teleport"
+    lore: ["&7Has a &f%value%% &7chance to teleport", "&7behind your attacker when hit."]
+    price: 1000
+    value: 10
+    cooldown: 5
+  anchor:
+    slot: 32
+    icon: IRON_BLOCK
+    name: "&7Anchor"
+    lore: ["&7Take no knockback anymore."]
+    price: 1500
+  combo:
+    slot: 33
+    icon: MELON
+    name: "&6Combo"
+    lore: ["&7Consecutive hits increase your damage", "&7by &f%value%% &7each, up to 3 times."]
+    price: 1000
+    value: 10
+    max-hits: 3
+  ninja:
+    slot: 34
+    icon: FEATHER
+    name: "&bNinja"
+    lore: ["&7Have a &f%value%% &7chance to", "&7dodge incoming attacks."]
+    price: 1000
+    value: 10

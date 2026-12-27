@@ -23,6 +23,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | Command | Permission | |
 | --- | --- | --- |
 | `/spawn` | | Teleport after 5 seconds, cancelled by moving |
+| `/killstreak`, `/streak` | | Your killstreak and the rewards for 5 to 100 kills (`killstreaks.yml`) |
 | `/bounty`, `/bounty <player> <amount>` | | Bounty List, or add one with credits |
 | `/setspawn` | `soup.setspawn` (op) | |
 | `/f show <faction>`, `/f list`, `/f map` | | Look at claimed land |
@@ -41,12 +42,12 @@ Abilities don't work in spawn and never hit anyone there. Blocks they make repla
 
 Sponge blocks are launch pads: stepping on one throws you straight up, without fall damage (`sponge:` in `config.yml`).
 
-`perks.yml` has 13 perks. `max-active` is how many a player can have on at once.
+`perks.yml` has 19 perks. `max-active` is how many a player can have on at once.
 
 Updating from an older Soup adds the new kits, perks and scoreboard lines to your files once; nothing you changed is touched.
 
 ## Files
 
-`config.yml` `messages.yml` `scoreboard.yml` `tab.yml` `kits.yml` `perks.yml`. `claims.yml` and `spawn.yml` are written by the commands.
+`config.yml` `messages.yml` `scoreboard.yml` `tab.yml` `kits.yml` `perks.yml` `killstreaks.yml`. `claims.yml` and `spawn.yml` are written by the commands.
 
 The profile panel uses the Montserrat font (SIL Open Font License, see `panel-font-LICENSE.txt`).

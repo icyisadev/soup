@@ -22,7 +22,9 @@ import com.icy.soup.kit.KitManager;
 import com.icy.soup.lunar.DirectHook;
 import com.icy.soup.lunar.LunarHook;
 import com.icy.soup.menu.MenuListener;
+import com.icy.soup.perk.HitPerks;
 import com.icy.soup.perk.PerkManager;
+import com.icy.soup.streak.StreakManager;
 import com.icy.soup.profile.ProfileManager;
 import com.icy.soup.refill.RefillManager;
 import com.icy.soup.spawn.SpawnManager;
@@ -75,6 +77,7 @@ public final class Soup extends JavaPlugin {
     private CombatManager combat;
     private RefillManager refill;
     private BountyManager bounties;
+    private StreakManager streaks;
     private BoardManager boards;
     private TabManager tab;
     private ProfileManager profiles;
@@ -105,6 +108,7 @@ public final class Soup extends JavaPlugin {
         combat = new CombatManager(this);
         refill = new RefillManager(this);
         bounties = new BountyManager(this);
+        streaks = new StreakManager(this);
         boards = new BoardManager(this);
         tab = new TabManager(this);
         profiles = new ProfileManager(this);
@@ -113,7 +117,7 @@ public final class Soup extends JavaPlugin {
         factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, new HitPerks(this), streaks, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
                 refill, new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
@@ -121,6 +125,7 @@ public final class Soup extends JavaPlugin {
         spawn.start();
         perks.start();
         abilities.start();
+        streaks.start();
         boards.start();
         tab.start();
         profiles.start();
@@ -149,6 +154,7 @@ public final class Soup extends JavaPlugin {
     public void onDisable() {
         if (profiles != null) profiles.stop();
         if (abilities != null) abilities.stop();
+        if (streaks != null) streaks.stop();
         if (border != null) border.clearAll();
         if (factionMap != null) factionMap.hideAll();
         if (boards != null) boards.stop();
@@ -194,7 +200,7 @@ public final class Soup extends JavaPlugin {
                 Command ours = known.get("soup:" + name);
                 if (ours == null) continue;
                 known.put(name, ours);
-                if (!name.equals("faction")) continue;
+                if (!name.equals("faction") && !name.equals("killstreak")) continue;
                 // from plugin.yml: Bukkit forgets aliases that another plugin already had
                 for (Object alias : (List<?>) getDescription().getCommands().get(name).get("aliases")) known.put((String) alias, ours);
             }
@@ -209,6 +215,7 @@ public final class Soup extends JavaPlugin {
         claims.load();
         kits.load();
         perks.load();
+        streaks.load();
         boards.load();
         tab.load();
     }
@@ -324,6 +331,10 @@ public final class Soup extends JavaPlugin {
 
     public RefillManager refill() {
         return refill;
+    }
+
+    public StreakManager streaks() {
+        return streaks;
     }
 
     public BountyManager bounties() {

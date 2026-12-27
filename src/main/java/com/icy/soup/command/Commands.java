@@ -17,7 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** /spawn /setspawn /bounty /claim /soup */
+/** /spawn /setspawn /bounty /killstreak /claim /soup */
 public final class Commands implements TabExecutor {
 
     private final Soup plugin;
@@ -52,6 +52,9 @@ public final class Commands implements TabExecutor {
                 else if (args.length == 3 && args[0].equalsIgnoreCase("add")) plugin.bounties().add(player, args[1], args[2]);
                 else if (args.length == 2 && !args[0].equalsIgnoreCase("add")) plugin.bounties().add(player, args[0], args[1]);
                 else plugin.send(player, "Bounty-Usage");
+                break;
+            case "killstreak":
+                plugin.streaks().open(player);
                 break;
             case "claim":
                 if (!denied(player, "soup.claim")) claim(player, args);
