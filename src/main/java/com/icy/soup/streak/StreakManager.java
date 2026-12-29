@@ -66,6 +66,14 @@ public final class StreakManager implements Listener {
     public StreakManager(Soup plugin) {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "killstreaks.yml", true);
+        file.upgrade(2, y -> {
+            for (String path : new String[]{"rewards.full-repair-1", "rewards.golden-blessing", "rewards.strong-will", "rewards.golden-blessing-2"}) {
+                file.copyDefault(path);
+            }
+            if (y.isSet("rewards.tactical-nuke")) file.copyDefault("rewards.tactical-nuke");
+            for (String path : new String[]{"title", "head.lore"}) y.set(path, y.getDefaults().get(path));
+            y.set("info", null);
+        });
         load();
     }
 
@@ -94,23 +102,28 @@ public final class StreakManager implements Listener {
 
     public void open(Player player) {
         PlayerData data = plugin.data().get(player);
-        Menu menu = new Menu(file.get().getString("title", "&9&oKillstreak Rewards"), 27);
+        Menu menu = new Menu(file.get().getString("title", "&8Killstreak Rewards"), 36);
         ItemStack pane = Items.of(Material.STAINED_GLASS_PANE, 7, " ", null);
-        for (int i = 0; i < 27; i++) menu.set(i, pane, null);
+        for (int i = 0; i < 36; i++) menu.set(i, pane, null);
         menu.set(4, Items.head(player.getName(), fill(file.get().getString("head.name", "&9%player_name%"), player, data, 0),
                 fill(file.get().getStringList("head.lore"), player, data, 0)), null);
-        ConfigurationSection info = file.get().getConfigurationSection("info");
-        if (info != null) menu.set(9, icon(info, player, data, 0), null);
-        int slot = 10;
-        for (ConfigurationSection c : rewards()) {
-            if (slot > 17) break;
+        List<ConfigurationSection> rewards = rewards();
+        for (int i = 0; i < Math.min(rewards.size(), 14); i++) {
+            ConfigurationSection c = rewards.get(i);
             int kills = c.getInt("kills");
             ItemStack icon = icon(c, player, data, kills);
             if (data.killstreak >= kills) Items.glow(icon);
             Items.onlyLore(icon);
-            menu.set(slot++, icon, null);
+            menu.set(i < 7 ? row(10, i, rewards.size()) : row(19, i - 7, rewards.size() - 7), icon, null);
         }
         menu.open(player);
+    }
+
+    /** Slot of one of the icons in a row of 7 between the panes, which stay in the middle; an even number leaves the centre free. */
+    private static int row(int first, int index, int count) {
+        if (count >= 7) return first + index;
+        int slot = first + 3 - count / 2 + index;
+        return count % 2 == 0 && index >= count / 2 ? slot + 1 : slot;
     }
 
     /** Lowest killstreak first. */
@@ -193,7 +206,7 @@ public final class StreakManager implements Listener {
                 ride(player, ticks);
                 break;
             case "nuke":
-                nuke(player, c.getDouble("radius", 30), Math.max(0, c.getInt("delay", 3)));
+                nuke(player, c.getDouble("radius", 25), Math.max(0, c.getInt("delay", 3)));
                 break;
             case "celebration":
                 celebrate(player, c.getLong("credits", 1000), Math.max(1, c.getInt("seconds", 5)));

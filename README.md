@@ -23,7 +23,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | Command | Permission | |
 | --- | --- | --- |
 | `/spawn` | | Teleport after 5 seconds, cancelled by moving |
-| `/killstreak`, `/streak` | | Your killstreak and the rewards for 5 to 100 kills (`killstreaks.yml`) |
+| `/killstreak`, `/streak` | | Your killstreak and the rewards for 3 to 100 kills (`killstreaks.yml`) |
 | `/bounty`, `/bounty <player> <amount>` | | Bounty List, or add one with credits. The amount shows above their nametag until it is claimed (`bounty.nametag`) |
 | `/levels` | | Your level and the progress to the next one |
 | `/level set / add / remove <player> <amount>` | `soup.level`, or `soup.level.set` `soup.level.add` `soup.level.remove` (op) | Works offline too. Their kills stay the same |

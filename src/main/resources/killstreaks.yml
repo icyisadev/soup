@@ -8,47 +8,45 @@
 #   horse         seconds
 #   nuke          kills everyone around them: radius, delay (seconds)
 #   celebration   a dance in the air, then back to spawn: credits, seconds
-# The menu has room for 8 rewards. Placeholders everywhere: %killstreak% %best_killstreak% %player_name% %kills%
-file-version: 1
-title: "&9&oKillstreak Rewards"
+# The menu has room for 14 rewards. Placeholders everywhere: %killstreak% %best_killstreak% %player_name% %kills%
+file-version: 2
+title: "&8Killstreak Rewards"
 
 head:
   name: "&9%player_name%"
   lore:
-    - "&aYour Current Streak: &d%killstreak%"
-    - "&aYour Best Streak: &d%best_killstreak%"
-
-info:
-  icon: COAL_BLOCK
-  name: "&9KillStreak Rewards"
-  lore:
-    - "&7Make killstreaks to gain epic rewards!"
-    - "&7Can you reach final 100 KillStreak?"
-    - ""
-    - "&aYour Current Streak: &d%killstreak%"
+    - "&fCurrent Streak: &6%killstreak%"
+    - "&fBest Streak: &6%best_killstreak%"
 
 rewards:
   full-repair-1:
-    kills: 5
+    kills: 3
     type: repair
     icon: IRON_INGOT
     name: "&8[&9Full Repair I&8]"
     lore: ["&eFully repair your armor!", "", "&cKillStreak Required: &d%kills%"]
   golden-blessing:
-    kills: 10
+    kills: 5
     type: item
-    item: "GOLDEN_APPLE 8"
+    item: "GOLDEN_APPLE 3"
     icon: GOLDEN_APPLE
-    name: "&8[&9Golden Blessing&8]"
-    lore: ["&eGet 8 Golden Apples!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+    name: "&8[&9Golden Blessing I&8]"
+    lore: ["&eGet 3 Golden Apples!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
   strong-will:
-    kills: 15
+    kills: 10
     type: effect
-    effect: "DAMAGE_RESISTANCE 1"
-    seconds: 300
+    effect: "DAMAGE_RESISTANCE 2"
+    seconds: 180
     icon: CHAINMAIL_CHESTPLATE
     name: "&8[&9Strong Will&8]"
-    lore: ["&eGain Resistance 1 for 5 minutes!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+    lore: ["&eGain Resistance 2 for 3 minutes!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
+  golden-blessing-2:
+    kills: 15
+    type: item
+    item: "GOLDEN_APPLE 5"
+    icon: GOLDEN_APPLE
+    name: "&8[&9Golden Blessing II&8]"
+    lore: ["&eGet 5 Golden Apples!", "&8Note: &7Gets removed on /spawn or death!", "", "&cKillStreak Required: &d%kills%"]
   full-repair-2:
     kills: 20
     type: repair
@@ -73,11 +71,11 @@ rewards:
   tactical-nuke:
     kills: 50
     type: nuke
-    radius: 30
+    radius: 25
     delay: 3
     icon: TNT
     name: "&8[&9Tactical Nuke&8]"
-    lore: ["&eCall a Tactical Nuke that kills all players in", "&ea 30 block radius around you!", "&aApplies &7a &6Lava &7Particle Trail to you!", "", "&cKillStreak Required: &d%kills%"]
+    lore: ["&eCall a Tactical Nuke that kills all players in", "&ea 25 block radius around you!", "&aApplies &7a &6Lava &7Particle Trail to you!", "", "&cKillStreak Required: &d%kills%"]
   godlike-celebration:
     kills: 100
     type: celebration
