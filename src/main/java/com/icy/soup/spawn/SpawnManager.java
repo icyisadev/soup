@@ -250,7 +250,7 @@ public final class SpawnManager implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player player = event.getPlayer();
         String key = keyOf(event.getItem());
-        if (key == null || isExempt(player) || BoltHook.isFrozen(player)) return;
+        if (key == null || isExempt(player) || BoltHook.isFrozen(player) || plugin.leaderboards().isOnButton(player)) return;
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.isCancelled()) return; // the refill sign handled it
         event.setCancelled(true);
         switch (key) {

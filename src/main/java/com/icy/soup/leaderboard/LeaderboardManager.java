@@ -14,8 +14,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.util.Vector;
@@ -280,7 +282,7 @@ public final class LeaderboardManager implements Listener {
     private void draw(Player player, Stat stat, View view) throws ReflectiveOperationException {
         YamlConfiguration y = file.get();
         Choice choice = choice(player, stat);
-        choice.mode = Math.min(choice.mode, 1 + pages(stat));
+        choice.mode = Math.min(choice.mode, 1 + pages());
         String key = "boards." + stat.id();
         List<String> out = new ArrayList<>();
         view.buttons = -1;
@@ -330,8 +332,9 @@ public final class LeaderboardManager implements Listener {
         return s == null ? "" : s;
     }
 
-    private int pages(Stat stat) {
-        return Math.max(1, (standings.getOrDefault(stat, Collections.emptyList()).size() + PAGE - 1) / PAGE);
+    /** Also the ones nobody is on yet: otherwise the buttons do nothing on a new server. */
+    private int pages() {
+        return Math.max(1, (file.get().getInt("players", 100) + PAGE - 1) / PAGE);
     }
 
     private Choice choice(Player player, Stat stat) {
@@ -345,16 +348,57 @@ public final class LeaderboardManager implements Listener {
 
     // ------------------------------------------------------------------ punching
 
-    /** Holograms have no hitbox, so this works out which line the player is looking at. */
+    private static final class Target {
+        final Stat stat;
+        /** -1 on the previous button, 1 on the next one, 0 on the rest of the board. */
+        final int turn;
+
+        Target(Stat stat, int turn) {
+            this.stat = stat;
+            this.turn = turn;
+        }
+    }
+
     @EventHandler
     public void onSwing(PlayerAnimationEvent event) {
+        punch(event.getPlayer());
+    }
+
+    private void punch(Player player) {
+        if (!views.containsKey(player.getUniqueId()) || !isNewClick(player)) return;
+        Target target = target(player);
+        if (target != null) punch(player, target.stat, target.turn);
+    }
+
+    /** A punch again, as some servers don't always pass on the swing, and the buttons can be right clicked too. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onClick(PlayerInteractEvent event) {
+        if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) punch(event.getPlayer());
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player player = event.getPlayer();
-        Map<Stat, View> has = views.get(player.getUniqueId());
-        if (has == null || has.isEmpty() || plugin.profiles().isOpen(player)) return;
+        if (!isOnButton(player)) return;
+        event.setCancelled(true);
+        Target target = target(player);
+        if (isNewClick(player)) punch(player, target.stat, target.turn);
+    }
+
+    /** Then a right click is for the button, not for the item in their hand. Never while they fight: that is for soup. */
+    public boolean isOnButton(Player player) {
+        if (!views.containsKey(player.getUniqueId()) || plugin.abilities().isFighting(player)) return false;
+        Target target = target(player);
+        return target != null && target.turn != 0;
+    }
+
+    private boolean isNewClick(Player player) {
         long now = System.currentTimeMillis();
         Long last = lastSwing.put(player.getUniqueId(), now);
-        if (last != null && now - last < 200) return;
+        return last == null || now - last >= 200;
+    }
 
+    /** Holograms have no hitbox, so this works out which line the player is looking at. Null for none. */
+    private Target target(Player player) {
+        Map<Stat, View> has = views.get(player.getUniqueId());
+        if (has == null || has.isEmpty() || plugin.profiles().isOpen(player)) return null;
         Location eye = player.getEyeLocation();
         Vector look = eye.getDirection();
         Vector right = new Vector(-Math.cos(Math.toRadians(eye.getYaw())), 0, -Math.sin(Math.toRadians(eye.getYaw())));
@@ -375,15 +419,20 @@ public final class LeaderboardManager implements Listener {
                 Vector off = look.clone().multiply(distance).subtract(to);
                 double side = off.dot(right);
                 double up = Math.sqrt(Math.max(0, off.lengthSquared() - side * side));
+                if (i == view.buttons && up <= height * 1.5 && Math.abs(side) <= half + 0.5) {
+                    // a bit off still counts, so that a near miss doesn't close the pages
+                    hit = e.getKey();
+                    turn = side < divider(view.lines.get(i)) ? -1 : 1;
+                    break;
+                }
                 if (up > best || Math.abs(side) > half + 0.1) continue;
                 best = up;
                 hit = e.getKey();
-                turn = i != view.buttons ? 0 : side < divider(view.lines.get(i)) ? -1 : 1;
+                turn = 0;
             }
             if (hit == e.getKey()) nearest = view.place.in(player.getWorld()).toVector().subtract(eye.toVector()).dot(look);
         }
-        if (hit == null || isBehindBlock(eye, look, nearest)) return;
-        punch(player, hit, turn);
+        return hit == null || isBehindBlock(eye, look, nearest) ? null : new Target(hit, turn);
     }
 
     private static boolean isBehindBlock(Location eye, Vector look, double distance) {
@@ -396,8 +445,7 @@ public final class LeaderboardManager implements Listener {
     /** @param turn -1 for the previous page, 1 for the next one, 0 for a punch on the rest of the board */
     private void punch(Player player, Stat stat, int turn) {
         Choice choice = choice(player, stat);
-        int pages = pages(stat);
-        if (turn != 0) choice.mode = 2 + Math.floorMod(choice.mode - 2 + turn, pages); // after the last one comes the first
+        if (turn != 0) choice.mode = 2 + Math.floorMod(choice.mode - 2 + turn, pages()); // after the last one comes the first
         else choice.mode = choice.mode >= 2 ? 0 : choice.mode + 1;
         try {
             draw(player, stat, views.get(player.getUniqueId()).get(stat));
