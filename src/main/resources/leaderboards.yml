@@ -1,0 +1,30 @@
+# Floating leaderboards. They need the Shard plugin.
+# Stand where one should be and use /leaderboard set <playtime|kills|killstreak>
+#
+# Every player has their own: punching it goes from top 5 to top 10, to pages of 10 with buttons, and back to top 5.
+refresh-seconds: 60
+# How far down the pages go
+players: 100
+# From top to bottom. The %buttons% line only exists on the pages.
+lines:
+  - "%title%"
+  - ""
+  - "%players%"
+  - ""
+  - "%buttons%"
+  - "&7Refreshes in: %timer%"
+# Punching left of the | goes back, right of it goes on
+buttons: "&c&l&n[PREVIOUS] &8| &a&l&n[NEXT]"
+# A place nobody has yet
+nobody: "&f%position%. &7None"
+boards:
+  playtime:
+    title: "&b&lTOP PLAYTIME"
+    player: "&f%position%. %rank_color%%player%&7: &b%value%"
+  kills:
+    title: "&c&lTOP KILLS"
+    player: "&f%position%. %rank_color%%player%&7: &c%value%"
+  # The best killstreak they ever had
+  killstreak:
+    title: "&5&lTOP KILLSTREAK"
+    player: "&f%position%. %rank_color%%player%&7: &5%value%"

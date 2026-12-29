@@ -20,6 +20,7 @@ import com.icy.soup.data.Database;
 import com.icy.soup.data.PlayerData;
 import com.icy.soup.hook.FlareHook;
 import com.icy.soup.kit.KitManager;
+import com.icy.soup.leaderboard.LeaderboardManager;
 import com.icy.soup.lunar.DirectHook;
 import com.icy.soup.lunar.LunarHook;
 import com.icy.soup.menu.MenuListener;
@@ -83,6 +84,7 @@ public final class Soup extends JavaPlugin {
     private BoardManager boards;
     private TabManager tab;
     private ProfileManager profiles;
+    private LeaderboardManager leaderboards;
     private LunarHook lunar = LunarHook.NONE;
     /** player + message -> next time it may be sent, for messages a player can trigger every tick */
     private final Map<String, Long> quiet = new HashMap<>();
@@ -127,12 +129,13 @@ public final class Soup extends JavaPlugin {
         boards = new BoardManager(this);
         tab = new TabManager(this);
         profiles = new ProfileManager(this);
+        leaderboards = new LeaderboardManager(this);
         border = new BorderManager(this);
         factionMap = new FactionMap(this);
         factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, new HitPerks(this), streaks, bountyTags, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, new HitPerks(this), streaks, bountyTags, combat, boards, tab, profiles, leaderboards, border, factionMap, factionEditor, new ClaimListener(this),
                 refill, new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
@@ -145,6 +148,7 @@ public final class Soup extends JavaPlugin {
         bountyTags.start();
         tab.start();
         profiles.start();
+        leaderboards.start();
         border.start();
         hookLunar();
 
@@ -169,6 +173,7 @@ public final class Soup extends JavaPlugin {
     @Override
     public void onDisable() {
         if (profiles != null) profiles.stop();
+        if (leaderboards != null) leaderboards.stop();
         if (abilities != null) abilities.stop();
         if (streaks != null) streaks.stop();
         if (border != null) border.clearAll();
@@ -217,7 +222,7 @@ public final class Soup extends JavaPlugin {
                 Command ours = known.get("soup:" + name);
                 if (ours == null) continue;
                 known.put(name, ours);
-                if (!name.equals("faction") && !name.equals("killstreak")) continue;
+                if (!name.equals("faction") && !name.equals("killstreak") && !name.equals("leaderboard")) continue;
                 // from plugin.yml: Bukkit forgets aliases that another plugin already had
                 for (Object alias : (List<?>) getDescription().getCommands().get(name).get("aliases")) known.put((String) alias, ours);
             }
@@ -235,6 +240,7 @@ public final class Soup extends JavaPlugin {
         streaks.load();
         boards.load();
         tab.load();
+        leaderboards.load();
     }
 
     // ------------------------------------------------------------------ messages
@@ -357,6 +363,10 @@ public final class Soup extends JavaPlugin {
 
     public BoardManager boards() {
         return boards;
+    }
+
+    public LeaderboardManager leaderboards() {
+        return leaderboards;
     }
 
     public BountyManager bounties() {

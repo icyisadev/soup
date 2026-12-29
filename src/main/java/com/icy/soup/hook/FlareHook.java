@@ -71,6 +71,20 @@ public final class FlareHook {
         return color.isEmpty() ? "&f" : color;
     }
 
+    /** Blocking: asks Flare's database about someone who isn't here. */
+    public static String offlineRankColor(java.util.UUID uuid) {
+        Object module = module(rankModule);
+        if (module == null) return "&f";
+        try {
+            Object profile = Reflect.call(Reflect.call(plugin(), "profiles"), "findById", uuid);
+            Object rank = profile == null ? null : Reflect.call(module, "topRank", profile);
+            Object color = rank == null ? null : Reflect.call(rank, "getColor");
+            return color == null || color.toString().isEmpty() ? "&f" : color.toString();
+        } catch (Throwable t) {
+            return "&f";
+        }
+    }
+
     /** Flare swaps the inventory for a QR map while an OP sets up 2FA, so Soup must not touch it. */
     public static boolean isLocked(Player player) {
         Object module = module(twoFactorModule);

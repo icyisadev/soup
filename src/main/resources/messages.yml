@@ -47,6 +47,14 @@ Levels: |-
   &fProgress: &6%done%&7%left%
   &8&m----------------------
 
+# Leaderboards
+Leaderboard-Top: "&eLeaderboard is now set to top %amount%"
+Leaderboard-Placed: "&aPlaced the %leaderboard% leaderboard where you stand."
+Leaderboard-Removed: "&cRemoved the %leaderboard% leaderboard."
+Leaderboard-Not-Placed: "&cThe %leaderboard% leaderboard isn't placed anywhere."
+Leaderboard-No-Shard: "&cLeaderboards need the Shard plugin, and it isn't running."
+Leaderboard-Usage: "&cUsage: /leaderboard <set|remove> <playtime|kills|killstreak>"
+
 # Killstreaks
 Killstreak-Reward: "&8&l[&9&lKILLSTREAK&8&l] &fYou reached a killstreak of &d%killstreak% &fand got %reward%&f!"
 Killstreak-Celebration: "&8&l[&9&lKILLSTREAK&8&l] &d%player% &fis &9Godlike&f! They won &d%credits% &fcredits."

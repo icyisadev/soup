@@ -342,6 +342,10 @@ public final class ProfileManager implements Listener {
         if (System.currentTimeMillis() - panels.get(player.getUniqueId()).lastClick >= 150) click(player);
     }
 
+    public boolean isOpen(Player player) {
+        return panels.containsKey(player.getUniqueId());
+    }
+
     public void close(Player player) {
         Panel panel = panels.get(player.getUniqueId());
         if (panel == null) return;

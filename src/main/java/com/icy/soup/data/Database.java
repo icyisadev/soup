@@ -1,6 +1,8 @@
 package com.icy.soup.data;
 
 import com.icy.soup.Soup;
+import com.icy.soup.leaderboard.Standing;
+import com.icy.soup.leaderboard.Stat;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.io.File;
@@ -10,7 +12,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -198,6 +202,30 @@ public final class Database {
     public Future<PlayerData> findByName(String name) {
         return thread.submit(() -> usesFiles ? files.findByName(name) : query("SELECT " + COLUMNS + " FROM " + prefix
                 + "players WHERE LOWER(name)=? ORDER BY last_login DESC", name.toLowerCase(Locale.ROOT)));
+    }
+
+    /** Blocking: the best players of each, best first. */
+    public Map<Stat, List<Standing>> top(List<Stat> stats, int limit) throws Exception {
+        if (!enabled) return new EnumMap<>(Stat.class);
+        return thread.submit(() -> {
+            Map<Stat, List<Standing>> out = new EnumMap<>(Stat.class);
+            List<PlayerData> all = usesFiles ? files.all() : null;
+            for (Stat stat : stats) {
+                List<Standing> list = new ArrayList<>();
+                if (all != null) {
+                    for (PlayerData d : all) list.add(new Standing(d.uuid, d.name, stat.saved.applyAsLong(d)));
+                    list.sort((a, b) -> Long.compare(b.value, a.value));
+                    if (list.size() > limit) list = new ArrayList<>(list.subList(0, limit));
+                } else {
+                    try (PreparedStatement ps = connection().prepareStatement("SELECT uuid,name," + stat.column + " FROM " + prefix
+                            + "players WHERE " + stat.column + ">0 ORDER BY " + stat.column + " DESC LIMIT " + limit); ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) list.add(new Standing(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getLong(3)));
+                    }
+                }
+                out.put(stat, list);
+            }
+            return out;
+        }).get(20, TimeUnit.SECONDS);
     }
 
     private PlayerData query(String sql, String arg) throws Exception {

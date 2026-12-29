@@ -4,7 +4,7 @@ main: com.icy.soup.Soup
 author: Icy
 description: soup practice
 depend: [Bolt]
-softdepend: [Flare, PlaceholderAPI, Apollo-Bukkit, ViaVersion, ProtocolSupport]
+softdepend: [Flare, Shard, PlaceholderAPI, Apollo-Bukkit, ViaVersion, ProtocolSupport]
 
 commands:
   spawn:
@@ -30,6 +30,10 @@ commands:
   credits:
     description: Change the credits of a player
     usage: /credits <set|add|remove> <player> <amount>
+  leaderboard:
+    description: Place the floating leaderboards
+    usage: /leaderboard <set|remove> <playtime|kills|killstreak>
+    aliases: [leaderboards, lb]
   faction:
     description: Edit Spawn, Warzone and other claimed land
     usage: /f help
@@ -49,6 +53,7 @@ permissions:
       soup.admin: true
       soup.level: true
       soup.credits: true
+      soup.leaderboard: true
       soup.setspawn: true
       soup.claim: true
       soup.claim.bypass: true
@@ -87,6 +92,9 @@ permissions:
     default: op
   soup.credits.remove:
     description: /credits remove
+    default: op
+  soup.leaderboard:
+    description: /leaderboard
     default: op
   soup.setspawn:
     description: /setspawn

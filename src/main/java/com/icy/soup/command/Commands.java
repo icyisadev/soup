@@ -4,7 +4,9 @@ import com.icy.soup.Soup;
 import com.icy.soup.bounty.BountyManager;
 import com.icy.soup.claim.Claim;
 import com.icy.soup.data.PlayerData;
+import com.icy.soup.hook.ShardHook;
 import com.icy.soup.kit.Kit;
+import com.icy.soup.leaderboard.Stat;
 import com.icy.soup.util.CC;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -17,7 +19,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** /spawn /setspawn /bounty /killstreak /levels /level /credits /claim /soup */
+/** /spawn /setspawn /bounty /killstreak /levels /level /credits /leaderboard /claim /soup */
 public final class Commands implements TabExecutor {
 
     private static final List<String> ACTIONS = Arrays.asList("set", "add", "remove");
@@ -63,6 +65,9 @@ public final class Commands implements TabExecutor {
                 break;
             case "killstreak":
                 plugin.streaks().open(player);
+                break;
+            case "leaderboard":
+                if (!denied(player, "soup.leaderboard")) leaderboard(player, args);
                 break;
             case "level":
             case "levels":
@@ -152,6 +157,22 @@ public final class Commands implements TabExecutor {
         }
     }
 
+    // ------------------------------------------------------------------ /leaderboard
+
+    private void leaderboard(Player player, String[] args) {
+        Stat stat = args.length == 2 ? Stat.of(args[1]) : null;
+        boolean set = args.length > 0 && args[0].equalsIgnoreCase("set");
+        if (stat == null || (!set && !args[0].equalsIgnoreCase("remove"))) {
+            plugin.send(player, "Leaderboard-Usage");
+        } else if (set && !ShardHook.isReady()) {
+            plugin.send(player, "Leaderboard-No-Shard");
+        } else if (plugin.leaderboards().place(stat, set ? player.getLocation() : null)) {
+            plugin.send(player, set ? "Leaderboard-Placed" : "Leaderboard-Removed", "%leaderboard%", stat.id());
+        } else {
+            plugin.send(player, "Leaderboard-Not-Placed", "%leaderboard%", stat.id());
+        }
+    }
+
     // ------------------------------------------------------------------ /levels /level /credits
 
     private void level(Player player) {
@@ -226,6 +247,11 @@ public final class Commands implements TabExecutor {
                     options.add("add");
                     options.addAll(BountyManager.onlineNames(last, sender instanceof Player ? (Player) sender : null));
                 } else if (args.length == 2 && args[0].equalsIgnoreCase("add")) return BountyManager.onlineNames(last, sender instanceof Player ? (Player) sender : null);
+                break;
+            case "leaderboard":
+                if (!sender.hasPermission("soup.leaderboard")) break;
+                if (args.length == 1) options.addAll(Arrays.asList("set", "remove"));
+                else if (args.length == 2) for (Stat s : Stat.values()) options.add(s.id());
                 break;
             case "claim":
                 if (args.length == 1 && sender.hasPermission("soup.claim")) options.addAll(Arrays.asList("wand", "spawn", "warzone", "remove", "list"));
