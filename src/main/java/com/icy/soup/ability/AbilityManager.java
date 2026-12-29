@@ -155,6 +155,7 @@ public final class AbilityManager implements Listener {
     private void startCooldown(Player player, Ability a) {
         cooldowns.computeIfAbsent(player.getUniqueId(), u -> new EnumMap<>(Type.class)).put(a.type, System.currentTimeMillis() + a.cooldown * 1000);
         told.put(player.getUniqueId(), System.currentTimeMillis() + 300); // the second click event of the same click
+        plugin.send(player, "Ability-Used", "%ability%", a.title);
     }
 
     /** True, with a message, while it can't be used yet. */
@@ -164,7 +165,7 @@ public final class AbilityManager implements Listener {
         long now = System.currentTimeMillis();
         if (told.getOrDefault(player.getUniqueId(), 0L) <= now) {
             told.put(player.getUniqueId(), now + 500);
-            plugin.send(player, "Ability-Cooldown", "%time%", CC.clock(left), "%ability%", a.name);
+            plugin.send(player, "Ability-Cooldown", "%time%", CC.clock(left), "%ability%", a.title);
         }
         return true;
     }
@@ -507,7 +508,8 @@ public final class AbilityManager implements Listener {
                 PotionEffectType type = lucky ? good[roll] : bad[roll - good.length];
                 int level = type.equals(PotionEffectType.SPEED) || type.equals(PotionEffectType.REGENERATION) ? 1 : 0;
                 effect(player, type, a.ticks("seconds", 8), level);
-                plugin.send(player, lucky ? "Gamble-Won" : "Gamble-Lost", "%effect%", KitManager.effectName(type));
+                Bukkit.getScheduler().runTask(plugin, () -> // after "You've used Roll the Dice"
+                        plugin.send(player, lucky ? "Gamble-Won" : "Gamble-Lost", "%effect%", KitManager.effectName(type)));
                 sound(at, lucky ? "LEVEL_UP" : "ANVIL_LAND", lucky ? 1.6f : 0.8f);
                 return true;
             }
@@ -698,7 +700,10 @@ public final class AbilityManager implements Listener {
         Ability berserk = ability(victim, Type.BERSERK);
         if (berserk != null) Bukkit.getScheduler().runTask(plugin, () -> { // once the damage is dealt
             if (victim.isOnline() && !victim.isDead() && victim.getHealth() <= berserk.number("hearts", 4) * 2 && isFighting(victim)) {
-                effect(victim, PotionEffectType.INCREASE_DAMAGE, berserk.ticks("seconds", 4), 0);
+                boolean starts = !victim.hasPotionEffect(PotionEffectType.INCREASE_DAMAGE);
+                if (effect(victim, PotionEffectType.INCREASE_DAMAGE, berserk.ticks("seconds", 4), 0) && starts) {
+                    plugin.send(victim, "Ability-Used", "%ability%", berserk.title);
+                }
             }
         });
     }

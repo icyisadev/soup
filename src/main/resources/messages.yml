@@ -10,6 +10,8 @@ Moved: "&cYou've moved."
 Kit-Equipped: "&aEquipped kit: %kit%"
 Kit-Selected: "&aSelected kit: %kit%"
 Kit-Bought: "&aBought kit %kit% for %price% credits."
+# %ability% has the colour it has in kits.yml
+Ability-Used: "&8&l[&6&lEFFECT&8&l] &fYou've used %ability%"
 Ability-Cooldown: "&cYou cannot use this for another &e%time%&c."
 Gamble-Won: "&aYou rolled &e%effect%&a!"
 Gamble-Lost: "&cYou rolled &e%effect%&c. Bad luck!"
@@ -38,6 +40,12 @@ Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
 # Sent to whoever died
 Kill-Recap: "&8&l[&c&lKILL RECAP&8&l] &c%killer% &7had &b%soups% soups &7and &6%hearts% hearts &7remaining."
 Level-Up: "&8&l[&c&lL&6&lE&e&lV&a&lE&b&lL&8&l &d&lU&5&lP&8&l] &fYou're now level %level%&f! &7(&b%kills_to_next% &fmore kills needed!&7)"
+# /levels. Also available: %star_level% and %kills_to_next%
+Levels: |-
+  &8&m----------------------
+  &c&lL&6&lE&e&lV&a&lE&b&lL &f%level%
+  &fProgress: &6%done%&7%left%
+  &8&m----------------------
 
 # Killstreaks
 Killstreak-Reward: "&8&l[&9&lKILLSTREAK&8&l] &fYou reached a killstreak of &d%killstreak% &fand got %reward%&f!"
@@ -101,7 +109,10 @@ Faction-Map-Hidden: "&eClaim pillars have been hidden!"
 Faction-Map-None: "&cThere are no claims within &f%radius% &cblocks."
 
 # Admin
-Soup-Usage: "&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>"
+Soup-Usage: "&cUsage: /soup reload | kit create <name> | kit delete <name>"
+Level-Usage: "&cUsage: /level <set|add|remove> <player> <amount>"
+Level-Changed: "&a%player% is now level %level%&a."
+Credits-Usage: "&cUsage: /credits <set|add|remove> <player> <amount>"
 Reloaded: "&aSoup reloaded."
 Kit-Created: "&aSaved your inventory as kit %kit%."
 Kit-Deleted: "&cDeleted kit %kit%."

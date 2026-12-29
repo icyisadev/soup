@@ -118,11 +118,6 @@ public abstract class LunarBase implements LunarHook, Listener {
         return plugin.config().getBoolean("lunar.cooldowns.enabled", true) && plugin.config().getBoolean("lunar.cooldowns." + what, true);
     }
 
-    @Override
-    public boolean showsCooldowns(Player player) {
-        return on("abilities") && isLunar(player);
-    }
-
     private List<Timer> timers(Player player) {
         List<Timer> out = new ArrayList<>();
         if (on("abilities")) out.addAll(plugin.abilities().timers(player));

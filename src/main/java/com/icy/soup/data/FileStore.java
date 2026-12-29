@@ -54,6 +54,7 @@ final class FileStore {
         YamlConfiguration y = yaml(file);
         PlayerData d = new PlayerData(uuid, y.getString("name", ""));
         d.kills = y.getInt("kills");
+        d.levelBonus = y.getLong("level-bonus");
         d.deaths = y.getInt("deaths");
         d.killstreak = y.getInt("killstreak");
         d.bestStreak = y.getInt("best-streak");
@@ -73,6 +74,7 @@ final class FileStore {
         YamlConfiguration y = new YamlConfiguration();
         y.set("name", d.name);
         y.set("kills", d.kills);
+        y.set("level-bonus", d.levelBonus);
         y.set("deaths", d.deaths);
         y.set("killstreak", d.killstreak);
         y.set("best-streak", d.bestStreak);

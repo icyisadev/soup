@@ -32,7 +32,7 @@ import java.util.logging.Level;
 public final class Database {
 
     private static final String COLUMNS = "uuid,name,kills,deaths,killstreak,best_streak,credits,kit,previous_kit,"
-            + "owned_perks,active_perks,first_login,last_login,playtime,owned_kits";
+            + "owned_perks,active_perks,first_login,last_login,playtime,owned_kits,level_bonus";
 
     private final Soup plugin;
     private final boolean mysql;
@@ -74,15 +74,13 @@ public final class Database {
                             + "name VARCHAR(16) NOT NULL, kills INT NOT NULL, deaths INT NOT NULL, killstreak INT NOT NULL, "
                             + "best_streak INT NOT NULL, credits BIGINT NOT NULL, kit VARCHAR(64) NOT NULL, "
                             + "previous_kit VARCHAR(64) NOT NULL, owned_perks TEXT NOT NULL, active_perks TEXT NOT NULL, "
-                            + "first_login BIGINT NOT NULL, last_login BIGINT NOT NULL, playtime BIGINT NOT NULL, owned_kits TEXT)" + text);
+                            + "first_login BIGINT NOT NULL, last_login BIGINT NOT NULL, playtime BIGINT NOT NULL, owned_kits TEXT, "
+                            + "level_bonus BIGINT NOT NULL DEFAULT 0)" + text);
                     s.executeUpdate("CREATE TABLE IF NOT EXISTS " + prefix + "bounties (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                             + "name VARCHAR(16) NOT NULL, amount BIGINT NOT NULL)" + text);
-                    // tables made before kits could be bought
-                    try (ResultSet rs = s.executeQuery("SELECT owned_kits FROM " + prefix + "players LIMIT 1")) {
-                        rs.next();
-                    } catch (SQLException missing) {
-                        s.executeUpdate("ALTER TABLE " + prefix + "players ADD COLUMN owned_kits TEXT");
-                    }
+                    // tables made by an older Soup
+                    addColumn(s, "owned_kits", "TEXT");
+                    addColumn(s, "level_bonus", "BIGINT NOT NULL DEFAULT 0");
                 }
                 if (files.exists()) {
                     try {
@@ -112,6 +110,14 @@ public final class Database {
             }
         }
         return enabled;
+    }
+
+    private void addColumn(Statement s, String column, String type) throws SQLException {
+        try (ResultSet rs = s.executeQuery("SELECT " + column + " FROM " + prefix + "players LIMIT 1")) {
+            rs.next();
+        } catch (SQLException missing) {
+            s.executeUpdate("ALTER TABLE " + prefix + "players ADD COLUMN " + column + " " + type);
+        }
     }
 
     /** Players who are already in the database keep what is there. */
@@ -202,6 +208,7 @@ public final class Database {
                 PlayerData d = new PlayerData(UUID.fromString(rs.getString("uuid")), rs.getString("name"));
                 d.kills = rs.getInt("kills");
                 d.deaths = rs.getInt("deaths");
+                d.levelBonus = rs.getLong("level_bonus");
                 d.killstreak = rs.getInt("killstreak");
                 d.bestStreak = rs.getInt("best_streak");
                 d.credits = rs.getLong("credits");
@@ -235,7 +242,7 @@ public final class Database {
             c.setAutoCommit(false);
             // REPLACE works on both MySQL and the old SQLite that ships with 1.8
             try (PreparedStatement ps = c.prepareStatement("REPLACE INTO " + prefix + "players (" + COLUMNS
-                    + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                    + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 for (PlayerData d : copies) {
                     ps.setString(1, d.uuid.toString());
                     ps.setString(2, d.name);
@@ -252,6 +259,7 @@ public final class Database {
                     ps.setLong(13, d.lastLogin);
                     ps.setLong(14, d.playtime);
                     ps.setString(15, String.join(",", d.ownedKits));
+                    ps.setLong(16, d.levelBonus);
                     ps.executeUpdate();
                 }
                 c.commit();
@@ -261,19 +269,24 @@ public final class Database {
         }
     }
 
-    /** Changes the credits of someone who is offline. */
-    public void setCreditsOffline(UUID uuid, long credits) {
-        if (enabled) run("set credits", () -> {
+    /** Saves the credits and level of someone who is offline; what else they have is left alone. */
+    public void saveOffline(PlayerData changed) {
+        UUID uuid = changed.uuid;
+        long credits = changed.credits;
+        long levelBonus = changed.levelBonus;
+        if (enabled) run("save an offline player", () -> {
             if (usesFiles) {
                 PlayerData d = files.load(uuid);
                 if (d == null) return;
                 d.credits = credits;
+                d.levelBonus = levelBonus;
                 files.save(d);
                 return;
             }
-            try (PreparedStatement ps = connection().prepareStatement("UPDATE " + prefix + "players SET credits=? WHERE uuid=?")) {
+            try (PreparedStatement ps = connection().prepareStatement("UPDATE " + prefix + "players SET credits=?, level_bonus=? WHERE uuid=?")) {
                 ps.setLong(1, credits);
-                ps.setString(2, uuid.toString());
+                ps.setLong(2, levelBonus);
+                ps.setString(3, uuid.toString());
                 ps.executeUpdate();
             }
         });

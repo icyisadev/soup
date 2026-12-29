@@ -93,7 +93,14 @@ public final class Soup extends JavaPlugin {
         config.replaceLine("  # level 2 = 5 kills, level 3 = 6 more, level 4 = 7 more ...  (0 = always the same amount)",
                 "  # 0.8 = each level adds 0.8x of first-level-kills on top, so 5, then 9, 13, 17, 21 ...  (0 = always the same amount)");
         config.replaceLine("  extra-kills-per-level: 1", "  harder-per-level: 0.8");
+        config.replaceLine("  # Timers in Lunar's Cooldowns mod. Everyone else sees ability cooldowns on the scoreboard instead.",
+                "  # Timers in Lunar's Cooldowns mod. Ability cooldowns are on the scoreboard as well, for everyone.");
         messages = new ConfigFile(this, "messages.yml", true);
+        messages.addMissing();
+        messages.replaceLine("Soup-Usage: \"&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>\"",
+                "Soup-Usage: \"&cUsage: /soup reload | kit create <name> | kit delete <name>\"");
+        messages.replaceLine("Level-Up: \"&fYou're now level %level%\"",
+                "Level-Up: \"&8&l[&c&lL&6&lE&e&lV&a&lE&b&lL&8&l &d&lU&5&lP&8&l] &fYou're now level %level%&f! &7(&b%kills_to_next% &fmore kills needed!&7)\"");
         messages.replaceLine("Level-Up: \"&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)\"",
                 "Level-Up: \"&8&l[&c&lL&6&lE&e&lV&a&lE&b&lL&8&l &d&lU&5&lP&8&l] &fYou're now level %level%&f! &7(&b%kills_to_next% &fmore kills needed!&7)\"");
         database = new Database(this);
@@ -234,7 +241,8 @@ public final class Soup extends JavaPlugin {
 
     /** Pairs of placeholder, value. */
     public String msg(String key, String... replace) {
-        String s = messages.get().getString(key, "");
+        String s = messages.get().getString(key); // without a default here, or the built-in text is never used
+        if (s == null) return "";
         for (int i = 0; i + 1 < replace.length; i += 2) s = s.replace(replace[i], replace[i + 1]);
         return s;
     }

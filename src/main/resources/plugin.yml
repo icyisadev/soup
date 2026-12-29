@@ -21,6 +21,15 @@ commands:
     description: Your killstreak and its rewards
     usage: /killstreak
     aliases: [streak]
+  levels:
+    description: Your level and how far the next one is
+    usage: /levels
+  level:
+    description: Change the level of a player
+    usage: /level <set|add|remove> <player> <amount>
+  credits:
+    description: Change the credits of a player
+    usage: /credits <set|add|remove> <player> <amount>
   faction:
     description: Edit Spawn, Warzone and other claimed land
     usage: /f help
@@ -30,7 +39,7 @@ commands:
     usage: /claim <wand|spawn|warzone|remove|list>
   soup:
     description: Soup admin
-    usage: /soup <reload|kit|credits>
+    usage: /soup <reload|kit>
 
 permissions:
   soup.*:
@@ -38,12 +47,46 @@ permissions:
     default: op
     children:
       soup.admin: true
+      soup.level: true
+      soup.credits: true
       soup.setspawn: true
       soup.claim: true
       soup.claim.bypass: true
       soup.refill.create: true
   soup.admin:
     description: /soup
+    default: op
+  soup.level:
+    description: All of /level
+    default: op
+    children:
+      soup.level.set: true
+      soup.level.add: true
+      soup.level.remove: true
+  soup.level.set:
+    description: /level set
+    default: op
+  soup.level.add:
+    description: /level add
+    default: op
+  soup.level.remove:
+    description: /level remove
+    default: op
+  soup.credits:
+    description: All of /credits
+    default: op
+    children:
+      soup.credits.set: true
+      soup.credits.add: true
+      soup.credits.remove: true
+  soup.credits.set:
+    description: /credits set
+    default: op
+  soup.credits.add:
+    description: /credits add
+    default: op
+  soup.credits.remove:
+    description: /credits remove
     default: op
   soup.setspawn:
     description: /setspawn

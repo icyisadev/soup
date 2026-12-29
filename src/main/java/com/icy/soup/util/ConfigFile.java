@@ -5,6 +5,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -65,6 +66,27 @@ public final class ConfigFile {
         yaml = loaded;
         broken = !ok;
         return ok;
+    }
+
+    /** Adds the built-in keys a file from an older Soup doesn't have at its end, so that they can be edited too. */
+    public void addMissing() {
+        InputStream in = plugin.getResource(name);
+        if (broken || in == null || !file.exists()) return;
+        StringBuilder add = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            boolean missing = false;
+            for (String line; (line = reader.readLine()) != null; ) {
+                if (line.isEmpty() || line.startsWith("#")) missing = false;
+                else if (line.charAt(0) != ' ') missing = !yaml.isSet(line.substring(0, line.indexOf(':')));
+                if (missing) add.append(line).append('\n');
+            }
+            if (add.length() == 0) return;
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            Files.write(file.toPath(), (text + (text.isEmpty() || text.endsWith("\n") ? "" : "\n") + "\n# New\n" + add).getBytes(StandardCharsets.UTF_8));
+            reload();
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not update " + name, e);
+        }
     }
 
     /** Swaps a built-in line that was never changed for its new version; comments and everything else stay as they are. */

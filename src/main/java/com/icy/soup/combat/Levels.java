@@ -47,13 +47,28 @@ public final class Levels {
     }
 
     public int of(PlayerData data) {
-        return levelAt(data.kills, first(), harder(), max());
+        return levelAt(data.kills + data.levelBonus, first(), harder(), max());
     }
 
     /** Kills left until the next level, 0 at the highest one. */
     public long left(PlayerData data) {
         int level = of(data);
-        return level >= max() ? 0 : killsFor(level + 1, first(), harder()) - data.kills;
+        return level >= max() ? 0 : killsFor(level + 1, first(), harder()) - data.kills - data.levelBonus;
+    }
+
+    /** Puts them at the start of a level. Their kills stay what they are. */
+    public void set(PlayerData data, long level) {
+        int to = (int) Math.max(1, Math.min(max(), level));
+        data.levelBonus = killsFor(to, first(), harder()) - data.kills;
+    }
+
+    /** How many of this many steps towards the next level are done. */
+    public int progress(PlayerData data, int steps) {
+        int level = of(data);
+        if (level >= max()) return steps;
+        long from = killsFor(level, first(), harder());
+        long need = killsFor(level + 1, first(), harder()) - from;
+        return (int) (steps * (data.kills + data.levelBonus - from) / need);
     }
 
     /** 12 -> "&e12" plus a star, with the colour of its range */

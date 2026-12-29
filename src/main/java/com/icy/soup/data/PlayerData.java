@@ -10,6 +10,8 @@ public final class PlayerData {
     public final UUID uuid;
     public String name;
     public int kills;
+    /** Kills that only count for the level, from /level. Below 0 when an admin took levels away. */
+    public long levelBonus;
     public int deaths;
     public int killstreak;
     public int bestStreak;
@@ -39,7 +41,7 @@ public final class PlayerData {
 
     /** Changes whenever something worth saving right away does (so not for playtime). */
     String fingerprint() {
-        return name + ' ' + kills + ' ' + deaths + ' ' + killstreak + ' ' + bestStreak + ' ' + credits + ' ' + kit + ' ' + previousKit
+        return name + ' ' + kills + ' ' + levelBonus + ' ' + deaths + ' ' + killstreak + ' ' + bestStreak + ' ' + credits + ' ' + kit + ' ' + previousKit
                 + ownedKits + ownedPerks + activePerks;
     }
 
@@ -47,6 +49,7 @@ public final class PlayerData {
     public PlayerData copy() {
         PlayerData c = new PlayerData(uuid, name);
         c.kills = kills;
+        c.levelBonus = levelBonus;
         c.deaths = deaths;
         c.killstreak = killstreak;
         c.bestStreak = bestStreak;

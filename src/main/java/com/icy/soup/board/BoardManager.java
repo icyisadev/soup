@@ -46,6 +46,9 @@ public final class BoardManager implements Listener {
         file.upgrade(3, y -> {
             if (!y.isSet("nametags.prefix")) y.set("nametags.prefix", NAMETAG);
         });
+        file.upgrade(4, y -> { // files from before the abilities had no text for them
+            for (String key : new String[]{"primary", "secondary"}) if (!y.isSet("formats." + key)) y.set("formats." + key, format(y, key));
+        });
     }
 
     public void load() {
@@ -114,20 +117,25 @@ public final class BoardManager implements Listener {
             // these lines only exist while their timer runs
             if (line.contains("%combattag%")) {
                 long left = plugin.combat().left(player);
-                if (left > 0) out.add(CC.t(line.replace("%combattag%", y.getString("formats.combattag", "").replace("%time%", CC.clock(left)))));
+                if (left > 0) out.add(CC.t(line.replace("%combattag%", format(y, "combattag").replace("%time%", CC.clock(left)))));
             } else if (line.contains("%primary%") || line.contains("%secondary%")) {
-                if (plugin.lunar().showsCooldowns(player)) continue; // on their screen already
                 String which = line.contains("%primary%") ? "primary" : "secondary";
                 long left = plugin.abilities().left(player, which.equals("primary") ? 0 : 1);
-                if (left > 0) out.add(CC.t(line.replace("%" + which + "%", y.getString("formats." + which, "").replace("%time%", CC.clock(left)))));
+                if (left > 0) out.add(CC.t(line.replace("%" + which + "%", format(y, which).replace("%time%", CC.clock(left)))));
             } else if (line.contains("%spawn%")) {
                 long left = plugin.spawn().warmupLeft(player);
-                if (left > 0) out.add(CC.t(line.replace("%spawn%", y.getString("formats.spawn", "").replace("%time%", CC.clock(left)))));
+                if (left > 0) out.add(CC.t(line.replace("%spawn%", format(y, "spawn").replace("%time%", CC.clock(left)))));
             } else {
                 out.add(CC.t(Placeholders.apply(plugin, player, line)));
             }
         }
         board.sidebar(CC.t(Placeholders.apply(plugin, player, title)), out);
+    }
+
+    /** The built-in text when the file doesn't have it. */
+    private static String format(YamlConfiguration y, String timer) {
+        String text = y.getString("formats." + timer);
+        return text == null ? "" : text;
     }
 
     public boolean showsHearts() {

@@ -18,11 +18,6 @@ public interface LunarHook {
         public boolean showsBorder(Player player) {
             return false;
         }
-
-        @Override
-        public boolean showsCooldowns(Player player) {
-            return false;
-        }
     };
 
     void start();
@@ -31,7 +26,4 @@ public interface LunarHook {
 
     /** True when this player sees the Lunar border, so no glass is needed. */
     boolean showsBorder(Player player);
-
-    /** True when this player sees ability cooldowns in Lunar's Cooldowns mod. */
-    boolean showsCooldowns(Player player);
 }

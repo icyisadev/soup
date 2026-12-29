@@ -17,8 +17,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** /spawn /setspawn /bounty /killstreak /claim /soup */
+/** /spawn /setspawn /bounty /killstreak /levels /level /credits /claim /soup */
 public final class Commands implements TabExecutor {
+
+    private static final List<String> ACTIONS = Arrays.asList("set", "add", "remove");
+    private static final int PROGRESS = 10;
+    private static final String BAR = "----------";
 
     private final Soup plugin;
 
@@ -31,6 +35,10 @@ public final class Commands implements TabExecutor {
         String name = command.getName().toLowerCase(Locale.ROOT);
         if (name.equals("soup")) {
             soup(sender, args);
+            return true;
+        }
+        if (name.equals("credits") || (name.equals("level") && args.length > 0)) {
+            change(sender, name, args);
             return true;
         }
         if (!(sender instanceof Player)) {
@@ -55,6 +63,10 @@ public final class Commands implements TabExecutor {
                 break;
             case "killstreak":
                 plugin.streaks().open(player);
+                break;
+            case "level":
+            case "levels":
+                level(player);
                 break;
             case "claim":
                 if (!denied(player, "soup.claim")) claim(player, args);
@@ -135,18 +147,50 @@ public final class Commands implements TabExecutor {
             }
         } else if (sub.equals("kit") && args.length == 3 && args[1].equalsIgnoreCase("delete")) {
             plugin.send(sender, plugin.kits().delete(args[2]) ? "Kit-Deleted" : "Kit-Not-Found", "%kit%", args[2]);
-        } else if (sub.equals("credits") && args.length == 4 && Arrays.asList("give", "take", "set").contains(args[1].toLowerCase(Locale.ROOT))) {
-            credits(sender, args[1].toLowerCase(Locale.ROOT), args[2], args[3]);
         } else {
             plugin.send(sender, "Soup-Usage");
         }
     }
 
-    private void credits(CommandSender sender, String action, String name, String amountText) {
+    // ------------------------------------------------------------------ /levels /level /credits
+
+    private void level(Player player) {
+        PlayerData data = plugin.data().get(player);
+        int level = plugin.levels().of(data);
+        int done = plugin.levels().progress(data, PROGRESS);
+        plugin.send(player, "Levels", "%level%", CC.number(level), "%star_level%", plugin.levels().display(level),
+                "%done%", BAR.substring(0, done), "%left%", BAR.substring(done), "%kills_to_next%", CC.number(plugin.levels().left(data)));
+    }
+
+    /** soup.level gives all three, soup.level.set only one. */
+    private static boolean may(CommandSender sender, String command, String action) {
+        return sender.hasPermission("soup." + command) || sender.hasPermission("soup." + command + "." + action);
+    }
+
+    private static List<String> allowed(CommandSender sender, String command) {
+        List<String> out = new ArrayList<>(ACTIONS);
+        out.removeIf(action -> !may(sender, command, action));
+        return out;
+    }
+
+    /** /level and /credits: set, add or remove, also for players who are offline. */
+    private void change(CommandSender sender, String command, String[] args) {
+        String action = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (ACTIONS.contains(action) ? !may(sender, command, action) : allowed(sender, command).isEmpty()) {
+            plugin.send(sender, "No-Permission");
+            return;
+        }
+        boolean credits = command.equals("credits");
+        if (!ACTIONS.contains(action) || args.length != 3) {
+            plugin.send(sender, credits ? "Credits-Usage" : "Level-Usage");
+            return;
+        }
+        String name = args[1];
+        String amountText = args[2];
         long amount;
         try {
             amount = CC.amount(amountText);
-            if (amount < 0) throw new NumberFormatException();
+            if (amount < (credits ? 0 : 1)) throw new NumberFormatException();
         } catch (NumberFormatException e) {
             plugin.send(sender, "Invalid-Amount");
             return;
@@ -159,9 +203,14 @@ public final class Commands implements TabExecutor {
             // they may have joined during an offline lookup
             PlayerData live = plugin.data().getOnline(target.uuid);
             PlayerData data = live == null ? target : live;
-            data.credits = action.equals("set") ? amount : Math.max(0, data.credits + (action.equals("give") ? amount : -amount));
-            if (live == null) plugin.database().setCreditsOffline(data.uuid, data.credits);
-            plugin.send(sender, "Credits-Changed", "%player%", data.name, "%credits%", CC.number(data.credits));
+            long before = credits ? data.credits : plugin.levels().of(data);
+            long now = action.equals("set") ? amount : action.equals("remove") ? Math.max(0, before - amount)
+                    : before > Long.MAX_VALUE - amount ? Long.MAX_VALUE : before + amount;
+            if (credits) data.credits = now;
+            else plugin.levels().set(data, now);
+            if (live == null) plugin.database().saveOffline(data);
+            if (credits) plugin.send(sender, "Credits-Changed", "%player%", data.name, "%credits%", CC.number(data.credits));
+            else plugin.send(sender, "Level-Changed", "%player%", data.name, "%level%", plugin.levels().display(plugin.levels().of(data)));
         });
     }
 
@@ -181,12 +230,17 @@ public final class Commands implements TabExecutor {
             case "claim":
                 if (args.length == 1 && sender.hasPermission("soup.claim")) options.addAll(Arrays.asList("wand", "spawn", "warzone", "remove", "list"));
                 break;
+            case "level":
+            case "credits": {
+                List<String> allowed = allowed(sender, command.getName().toLowerCase(Locale.ROOT));
+                if (args.length == 1) options.addAll(allowed);
+                else if (args.length == 2 && allowed.contains(args[0].toLowerCase(Locale.ROOT))) return BountyManager.onlineNames(last, null);
+                break;
+            }
             case "soup":
                 if (!sender.hasPermission("soup.admin")) break;
-                if (args.length == 1) options.addAll(Arrays.asList("reload", "kit", "credits"));
+                if (args.length == 1) options.addAll(Arrays.asList("reload", "kit"));
                 else if (args.length == 2 && args[0].equalsIgnoreCase("kit")) options.addAll(Arrays.asList("create", "delete"));
-                else if (args.length == 2 && args[0].equalsIgnoreCase("credits")) options.addAll(Arrays.asList("give", "take", "set"));
-                else if (args.length == 3 && args[0].equalsIgnoreCase("credits")) return BountyManager.onlineNames(last, null);
                 else if (args.length == 3 && args[0].equalsIgnoreCase("kit")) for (Kit k : plugin.kits().all()) options.add(k.id);
                 break;
             default:

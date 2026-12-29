@@ -85,7 +85,7 @@ lunar:
     # Same as Mage: move the border if it is a block off
     min-offset: 0
     max-offset: 0
-  # Timers in Lunar's Cooldowns mod. Everyone else sees ability cooldowns on the scoreboard instead.
+  # Timers in Lunar's Cooldowns mod. Ability cooldowns are on the scoreboard as well, for everyone.
   cooldowns:
     enabled: true
     abilities: true

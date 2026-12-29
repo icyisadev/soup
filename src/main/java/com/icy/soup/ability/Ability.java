@@ -35,6 +35,8 @@ public final class Ability {
 
     public final Type type;
     public final String name;
+    /** What to call it in messages: a sneak ability is only called "SNEAK" in kits.yml. */
+    public final String title;
     /** Null for sneak abilities and passives. */
     public final ItemStack item;
     /** Stands for it in Lunar's Cooldowns mod. */
@@ -45,6 +47,8 @@ public final class Ability {
     public Ability(Type type, String name, ItemStack item, long cooldown, ConfigurationSection settings) {
         this.type = type;
         this.name = name;
+        boolean unnamed = type.isSneak() && name.endsWith("SNEAK");
+        this.title = unnamed ? name.substring(0, name.length() - 5) + (type == Type.DASH ? "Dash" : "Stomp Slam") : name;
         this.item = item;
         this.icon = item != null ? item : new ItemStack(type == Type.STOMP_SLAM ? Material.IRON_BOOTS : Material.BLAZE_POWDER);
         this.cooldown = cooldown;
