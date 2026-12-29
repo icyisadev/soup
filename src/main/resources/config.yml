@@ -32,6 +32,8 @@ soup:
   # A dropped bowl is gone right away, it never lands on the floor
   delete-dropped-bowls: true
 
+# false = nobody takes fall damage (ender pearls count as falling too). A Stomper's slam still hurts others.
+fall-damage: true
 disable-hunger: true
 kits-never-break: true
 

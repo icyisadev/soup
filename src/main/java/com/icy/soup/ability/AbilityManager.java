@@ -734,6 +734,8 @@ public final class AbilityManager implements Listener {
         }
         Long until = softLanding.remove(player.getUniqueId());
         if (until != null && until > System.currentTimeMillis()) event.setCancelled(true);
+        // down here, because a Stomper needs the fall for the slam
+        if (!plugin.config().getBoolean("fall-damage", true)) event.setCancelled(true);
     }
 
     // ------------------------------------------------------------------ timers

@@ -61,10 +61,22 @@ public final class KitManager {
                 }
                 // a description that lists the gear would be wrong for a kit with other gear
                 boolean fits = built.isSet(path + ".abilities") || sameGear(y, built, path);
-                if (!y.isSet(path + ".motto")) y.set(path + ".motto", built.getString(path + ".motto"));
                 if (!y.isSet(path + ".description") && fits) y.set(path + ".description", built.getString(path + ".description"));
                 if (fits) y.set(path + ".lore", null); // had the same text
             }
+        });
+        file.upgrade(4, y -> { // the mottos are gone, and descriptions are italic
+            List<String> lore = new ArrayList<>(y.getStringList("menu.lore"));
+            for (int i = lore.size() - 1; i >= 0; i--) {
+                if (lore.get(i).equals("&7%description%")) lore.set(i, "&7&o%description%");
+                if (!lore.get(i).contains("%motto%")) continue;
+                lore.remove(i);
+                if (i < lore.size() && lore.get(i).isEmpty()) lore.remove(i);
+            }
+            if (!lore.isEmpty()) y.set("menu.lore", lore);
+            if (y.getInt("menu.line-length") == 46) y.set("menu.line-length", 40);
+            ConfigurationSection all = y.getConfigurationSection("kits");
+            if (all != null) for (String id : all.getKeys(false)) y.set("kits." + id + ".motto", null);
         });
         load();
     }
@@ -91,7 +103,6 @@ public final class KitManager {
                 Kit kit = new Kit(id.toLowerCase());
                 kit.name = c.getString("name", id);
                 kit.permission = c.getString("permission", "");
-                kit.motto = c.getString("motto", "");
                 kit.description = c.getString("description", "");
                 if (kit.description.isEmpty()) kit.description = String.join(" ", c.getStringList("lore")); // from before there was one
                 kit.helmet = Items.parse(c.getString("armor.helmet"));
@@ -161,7 +172,6 @@ public final class KitManager {
         Map<String, String> values = new LinkedHashMap<>();
         values.put("%status%", menuText("status." + state));
         values.put("%click%", menuText("click." + state));
-        values.put("%motto%", kit.motto);
         values.put("%description%", kit.description);
         values.put("%effects%", String.join(", ", effects));
         values.put("%name%", kit.name);
@@ -173,15 +183,19 @@ public final class KitManager {
         List<String> out = new ArrayList<>();
         for (String line : template) {
             boolean empty = false;
+            boolean description = line.contains("%description%");
             for (Map.Entry<String, String> e : values.entrySet()) {
                 if (!line.contains(e.getKey())) continue;
                 empty |= e.getValue().isEmpty();
                 line = line.replace(e.getKey(), e.getValue());
             }
-            if (empty) continue;
+            if (empty) { // together with the blank line above it
+                if (!out.isEmpty() && out.get(out.size() - 1).isEmpty()) out.remove(out.size() - 1);
+                continue;
+            }
             if (line.isEmpty() && !out.isEmpty() && out.get(out.size() - 1).isEmpty()) continue; // what was between them is left out
-            if (CC.strip(CC.t(line)).trim().isEmpty() || line.contains("&m")) out.add(CC.t(line));
-            else wrap(CC.t(line), width, out);
+            if (description) wrap(CC.t(line), width, out);
+            else out.add(CC.t(line));
         }
         return out;
     }
@@ -396,7 +410,6 @@ public final class KitManager {
             c = file.get().createSection(path);
             c.set("name", id);
             c.set("icon", first == null ? "MUSHROOM_SOUP" : first.getType().name());
-            c.set("motto", "");
             c.set("description", "");
             c.set("permission", "");
         }

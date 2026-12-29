@@ -36,7 +36,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 
 ## Kits and perks
 
-40 kits, all in `kits.yml`: motto, description, gear, effects, price, rarity, ability items, cooldowns and strengths.
+40 kits, all in `kits.yml`: description, gear, effects, price, rarity, ability items, cooldowns and strengths.
 `menu:` at the top of that file is the text players see when they hover over a kit. Left click in the Kit Selector equips (or buys) a kit, right click previews it. A kit with `price: 0` is free.
 Abilities don't work in spawn and never hit anyone there. Blocks they make replace only air and disappear again.
 

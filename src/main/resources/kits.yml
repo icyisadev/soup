@@ -2,7 +2,7 @@
 # Effects: TYPE level.   permission: "" = everyone.   price: credits to unlock it, 0 = free.
 # Easiest way to make one: put it on and use /soup kit create <name> (this removes the comments here).
 #
-# motto and description are the first lines under the name in the Kit Selector.
+# description is the text under the name in the Kit Selector.
 #
 # Abilities: cooldown is in seconds. The first one with a cooldown is the "Primary Ability" on the scoreboard, the
 # next one the "Secondary Ability". Each ability works in any kit; leave out item for the ones that aren't held.
@@ -11,7 +11,7 @@
 #             magnet shockwave vanish heal gamble
 #   sneaking: dash stomp-slam
 #   always:   thorns water-weakness double-credits range stomp poison-hit slow-hit lifesteal anchor berserk
-file-version: 3
+file-version: 4
 default-kit: default
 
 # How a kit looks in the Kit Selector. A line is left out when its placeholder has nothing to show.
@@ -19,9 +19,7 @@ default-kit: default
 menu:
   lore:
     - "&8&m  «                                                          »  "
-    - "&b&o%motto%"
-    - ""
-    - "&7%description%"
+    - "&7&o%description%"
     - ""
     - "&bEffects: &f%effects%"
     - "&8&m  «                                                          »  "
@@ -31,7 +29,7 @@ menu:
     - "%click%"
     - "&7Right click to preview."
   # Longer descriptions continue on the next line
-  line-length: 46
+  line-length: 40
   status:
     unlocked: "&aUnlocked"
     selected: "&aSelected"
@@ -54,7 +52,6 @@ rarities:
 kits:
   avatar:
     name: "Avatar"
-    motto: "Master the elements."
     description: "Slow enemies down with a pool of water. Sneak to dash forwards and set them on fire."
     icon: "INK_SACK:12"
     rarity: Legendary
@@ -82,7 +79,6 @@ kits:
         fire-seconds: 4
   barbarian:
     name: "Barbarian"
-    motto: "Armor is for cowards."
     description: "Fights without armor and calls a swarm of silverfish, but gets slowed down by it."
     icon: "INK_SACK:6"
     rarity: Legendary
@@ -106,7 +102,6 @@ kits:
         slow-seconds: 5
   batman:
     name: "Batman"
-    motto: "Strike from the shadows."
     description: "Teleport to where you look and leave everyone nearby confused."
     icon: "REDSTONE_TORCH_ON"
     rarity: Ultimate
@@ -129,7 +124,6 @@ kits:
         seconds: 6
   cactus:
     name: "Cactus"
-    motto: "Look, don't touch."
     description: "Everyone who hits you gets a quarter of the damage back."
     icon: "CACTUS"
     rarity: Mythical
@@ -149,7 +143,6 @@ kits:
         multiplier: 0.25
   chemist:
     name: "Chemist"
-    motto: "Mix, throw, repeat."
     description: "Throw poison and harming potions at your enemies."
     icon: "POTION:16428"
     rarity: Legendary
@@ -165,7 +158,6 @@ kits:
     fill-soup: true
   default:
     name: "Default"
-    motto: "Where everyone starts."
     description: "Diamond sword, iron armor and Speed I."
     icon: "DIAMOND_SWORD"
     rarity: Common
@@ -181,7 +173,6 @@ kits:
     fill-soup: true
   enhancer:
     name: "Enhancer"
-    motto: "Stand your ground."
     description: "Place a stim beacon for Strength, Regeneration and Resistance."
     icon: "BREWING_STAND_ITEM"
     rarity: Rare
@@ -203,7 +194,6 @@ kits:
         seconds: 10
   eskimo:
     name: "Eskimo"
-    motto: "Winter is here."
     description: "Trap your enemies in an ice dome and get 5 seconds of Strength II."
     icon: "PACKED_ICE"
     rarity: Ultimate
@@ -227,7 +217,6 @@ kits:
         strength-seconds: 5
   fireman:
     name: "Fireman"
-    motto: "Too hot to handle."
     description: "Fire and lava can't hurt you, but water poisons you."
     icon: "LAVA_BUCKET"
     rarity: Uncommon
@@ -246,7 +235,6 @@ kits:
         name: "&aAbility"
   fisherman:
     name: "Fisherman"
-    motto: "Catch of the day."
     description: "Hook players with your rod and pull them to you."
     icon: "RAW_FISH"
     rarity: Uncommon
@@ -268,7 +256,6 @@ kits:
         power: 0.22
   jett:
     name: "Jett"
-    motto: "Catch them blind."
     description: "Blind and slow enemies with smoke, or ride an updraft into the air."
     icon: "NETHER_STAR"
     rarity: Ultimate
@@ -296,7 +283,6 @@ kits:
         power: 1.1
   kangaroo:
     name: "Kangaroo"
-    motto: "Keep on hopping."
     description: "Boost yourself forwards through the air."
     icon: "FIREWORK"
     rarity: Rare
@@ -318,7 +304,6 @@ kits:
         power: 1.3
   pro:
     name: "Pro"
-    motto: "Easy money."
     description: "Every kill gives you double credits."
     icon: "DIAMOND"
     rarity: Common
@@ -337,7 +322,6 @@ kits:
         name: "&6Double Credits"
   rogue:
     name: "Rogue"
-    motto: "Never turn your back."
     description: "Stab people from behind with your dagger for 4 hearts."
     icon: "GOLD_SWORD"
     rarity: Ultimate
@@ -359,7 +343,6 @@ kits:
         hearts: 4
   spiderman:
     name: "Spiderman"
-    motto: "Caught in the web."
     description: "Shoot sticky cobwebs that trap whoever they hit."
     icon: "WEB"
     rarity: Ultimate
@@ -381,7 +364,6 @@ kits:
         seconds: 5
   stomper:
     name: "Stomper"
-    motto: "What goes up must come down."
     description: "Launch into the air, sneak to slam down and hurt everyone you land next to."
     icon: "ANVIL"
     rarity: Rare
@@ -412,7 +394,6 @@ kits:
         power: 2.5
   archer:
     name: "Archer"
-    motto: "Keep your distance."
     description: "The further away you shoot from, the more damage your arrows deal."
     icon: "BOW"
     rarity: Uncommon
@@ -434,7 +415,6 @@ kits:
         max-hearts: 8
   torch:
     name: "Torch"
-    motto: "Burn it all down."
     description: "Set every player around you on fire."
     icon: "BLAZE_POWDER"
     rarity: Rare
@@ -458,7 +438,6 @@ kits:
         resistance-seconds: 5
   zeus:
     name: "Zeus"
-    motto: "Feel the thunder."
     description: "Strike the place you look at with lightning."
     icon: "GLOWSTONE_DUST"
     rarity: Rare
@@ -482,7 +461,6 @@ kits:
         damage: 8
   grappler:
     name: "Grappler"
-    motto: "Up, up and away."
     description: "Hook a block with your rod and fly to it."
     icon: "FISHING_ROD"
     rarity: Uncommon
@@ -504,7 +482,6 @@ kits:
         power: 0.24
   palioxis:
     name: "Palioxis"
-    motto: "Here and gone."
     description: "Throw ender pearls to get in or out of a fight."
     icon: "ENDER_PEARL"
     rarity: Rare
@@ -525,7 +502,6 @@ kits:
         cooldown: 20
   switcheroo:
     name: "Switcheroo"
-    motto: "Let's trade places."
     description: "Hit a player with a snowball to swap places with them."
     icon: "SNOW_BALL"
     rarity: Rare
@@ -547,7 +523,6 @@ kits:
 
   viper:
     name: "Viper"
-    motto: "One bite is enough."
     description: "Your hits have a 25% chance to poison enemies for 4 seconds."
     icon: "SPIDER_EYE"
     rarity: Rare
@@ -568,7 +543,6 @@ kits:
         seconds: 4
   snail:
     name: "Snail"
-    motto: "Slow and steady wins."
     description: "Your hits have a 25% chance to slow enemies down for 3 seconds."
     icon: "SLIME_BALL"
     rarity: Uncommon
@@ -589,7 +563,6 @@ kits:
         seconds: 3
   dracula:
     name: "Dracula"
-    motto: "Thirsty for blood."
     description: "Every hit heals you for a quarter of the damage you deal."
     icon: "REDSTONE"
     rarity: Legendary
@@ -609,7 +582,6 @@ kits:
         multiplier: 0.25
   anchor:
     name: "Anchor"
-    motto: "Nothing moves you."
     description: "You don't take any knockback."
     icon: "IRON_BLOCK"
     rarity: Rare
@@ -628,7 +600,6 @@ kits:
         name: "&7Anchor"
   berserker:
     name: "Berserker"
-    motto: "Pain makes you stronger."
     description: "Get Strength for 4 seconds when you are hit on 4 hearts or less."
     icon: "BLAZE_ROD"
     rarity: Ultimate
@@ -649,7 +620,6 @@ kits:
         seconds: 4
   magnet:
     name: "Magnet"
-    motto: "Come a little closer."
     description: "Pull everyone around you towards you."
     icon: "IRON_INGOT"
     rarity: Rare
@@ -672,7 +642,6 @@ kits:
         power: 0.2
   warden:
     name: "Warden"
-    motto: "Get off my lawn."
     description: "Send out a shockwave that hurts everyone around you and throws them back."
     icon: "OBSIDIAN"
     rarity: Ultimate
@@ -696,7 +665,6 @@ kits:
         damage: 5
   ghost:
     name: "Ghost"
-    motto: "Now you see me."
     description: "Wears no armor. Turn invisible for 6 seconds to sneak up on enemies."
     icon: "GHAST_TEAR"
     rarity: Mythical
@@ -718,7 +686,6 @@ kits:
         seconds: 6
   medic:
     name: "Medic"
-    motto: "First aid first."
     description: "Heal 5 hearts at once, without eating a soup."
     icon: "GOLDEN_APPLE"
     rarity: Uncommon
@@ -740,7 +707,6 @@ kits:
         hearts: 5
   gambler:
     name: "Gambler"
-    motto: "Feeling lucky?"
     description: "Roll the dice for a random effect. Most are good, some are not."
     icon: "GOLD_NUGGET"
     rarity: Rare
@@ -764,7 +730,6 @@ kits:
   # ---- without an ability ----
   tank:
     name: "Tank"
-    motto: "Hard to kill, slow to run."
     description: "Iron sword, diamond and iron armor, and Slowness I."
     icon: DIAMOND_CHESTPLATE
     permission: ""
@@ -778,7 +743,6 @@ kits:
     fill-soup: true
   ninja:
     name: "Ninja"
-    motto: "Fast, but fragile."
     description: "Diamond sword, light armor and Speed II."
     icon: FEATHER
     permission: ""
@@ -792,7 +756,6 @@ kits:
     fill-soup: true
   pyro:
     name: "Pyro"
-    motto: "Playing with fire."
     description: "Iron sword with Fire Aspect, and fire can't hurt you."
     icon: BLAZE_POWDER
     permission: ""
@@ -806,7 +769,6 @@ kits:
     fill-soup: true
   pvp:
     name: "PvP"
-    motto: "Master the fight."
     description: "Diamond sword, iron armor and Speed II."
     icon: "IRON_SWORD"
     rarity: Common
@@ -822,7 +784,6 @@ kits:
     fill-soup: true
   knight:
     name: "Knight"
-    motto: "For honor."
     description: "Sharpness II iron sword and Protection I iron armor, but no Speed."
     icon: "IRON_CHESTPLATE"
     rarity: Uncommon
@@ -838,7 +799,6 @@ kits:
     fill-soup: true
   scout:
     name: "Scout"
-    motto: "Try to keep up."
     description: "Iron sword, chainmail armor and Speed III."
     icon: "LEATHER_BOOTS"
     rarity: Uncommon
@@ -854,7 +814,6 @@ kits:
     fill-soup: true
   lumberjack:
     name: "Lumberjack"
-    motto: "Timber!"
     description: "Sharpness II diamond axe, light armor and Speed I."
     icon: "DIAMOND_AXE"
     rarity: Common
@@ -870,7 +829,6 @@ kits:
     fill-soup: true
   frog:
     name: "Frog"
-    motto: "Leap into battle."
     description: "Iron sword, Jump Boost III and boots for a soft landing."
     icon: "WATER_LILY"
     rarity: Uncommon
