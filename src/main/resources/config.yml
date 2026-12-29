@@ -34,6 +34,8 @@ soup:
 
 # false = nobody takes fall damage (ender pearls count as falling too). A Stomper's slam still hurts others.
 fall-damage: true
+# true = players are back in spawn right after dying, without the death screen
+immediate-respawn: true
 disable-hunger: true
 kits-never-break: true
 
@@ -43,6 +45,12 @@ credits:
 
 bounty:
   minimum: 1
+  # Above the nametag of everyone with a bounty, gone once it is claimed
+  nametag:
+    enabled: true
+    text: "&fBounty: &e%amount%"
+    # Blocks to move it up (0.3) or down (-0.3)
+    height: 0
 
 spawn:
   # /spawn countdown
@@ -115,9 +123,9 @@ chat:
 
 levels:
   # Every level needs more kills than the one before:
-  # level 2 = 5 kills, level 3 = 6 more, level 4 = 7 more ...  (0 = always the same amount)
+  # 0.8 = each level adds 0.8x of first-level-kills on top, so 5, then 9, 13, 17, 21 ...  (0 = always the same amount)
   first-level-kills: 5
-  extra-kills-per-level: 1
+  harder-per-level: 0.8
   max: 1001
   format: "%level%✫"
   colors:

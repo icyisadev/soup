@@ -132,6 +132,7 @@ public final class DataManager implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
+        event.setJoinMessage(null); // first in line, so a plugin with its own message can still set one
         Player player = event.getPlayer();
         PlayerData data = loading.remove(player.getUniqueId());
         boolean isNew = unknown.remove(player.getUniqueId());
@@ -146,6 +147,11 @@ public final class DataManager implements Listener {
             }
         }
         begin(player, data);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void hideQuit(PlayerQuitEvent event) {
+        event.setQuitMessage(null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

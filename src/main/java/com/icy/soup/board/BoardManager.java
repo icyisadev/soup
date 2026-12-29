@@ -130,6 +130,10 @@ public final class BoardManager implements Listener {
         board.sidebar(CC.t(Placeholders.apply(plugin, player, title)), out);
     }
 
+    public boolean showsHearts() {
+        return file.get().getBoolean("nametags.hearts", true);
+    }
+
     @EventHandler(priority = EventPriority.LOW)
     public void onJoin(PlayerJoinEvent event) {
         boards.put(event.getPlayer().getUniqueId(), new Board(event.getPlayer()));

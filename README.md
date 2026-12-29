@@ -24,7 +24,7 @@ To build inside a claim you need creative mode and `soup.claim.bypass`.
 | --- | --- | --- |
 | `/spawn` | | Teleport after 5 seconds, cancelled by moving |
 | `/killstreak`, `/streak` | | Your killstreak and the rewards for 5 to 100 kills (`killstreaks.yml`) |
-| `/bounty`, `/bounty <player> <amount>` | | Bounty List, or add one with credits |
+| `/bounty`, `/bounty <player> <amount>` | | Bounty List, or add one with credits. The amount shows above their nametag until it is claimed (`bounty.nametag`) |
 | `/setspawn` | `soup.setspawn` (op) | |
 | `/f show <faction>`, `/f list`, `/f map` | | Look at claimed land |
 | `/f editor` | `soup.claim` (op) | Menu for everything below: create, rename, type, land, disband |

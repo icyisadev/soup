@@ -37,7 +37,7 @@ Player-Not-Found: "&c%player% has never joined."
 Kill: "&fYou killed &b%player% &8(&b+%credits% credits&8)"
 # Sent to whoever died
 Kill-Recap: "&8&l[&c&lKILL RECAP&8&l] &c%killer% &7had &b%soups% soups &7and &6%hearts% hearts &7remaining."
-Level-Up: "&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)"
+Level-Up: "&8&l[&c&lL&6&lE&e&lV&a&lE&b&lL&8&l &d&lU&5&lP&8&l] &fYou're now level %level%&f! &7(&b%kills_to_next% &fmore kills needed!&7)"
 
 # Killstreaks
 Killstreak-Reward: "&8&l[&9&lKILLSTREAK&8&l] &fYou reached a killstreak of &d%killstreak% &fand got %reward%&f!"

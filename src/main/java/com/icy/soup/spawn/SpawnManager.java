@@ -28,6 +28,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -59,6 +60,7 @@ public final class SpawnManager implements Listener {
     }
 
     private final Soup plugin;
+    private boolean respawnWarned;
     private final ConfigFile file;
     private final Map<UUID, State> states = new HashMap<>();
     private final Map<UUID, Warmup> warmups = new HashMap<>();
@@ -298,6 +300,25 @@ public final class SpawnManager implements Listener {
             }
             if (player.hasPermission("soup.claim") && (spawn == null || plugin.claims().spawns().isEmpty())) plugin.send(player, "Setup-Needed");
         }, 2L);
+    }
+
+    /** No death screen. A tick later, because a player can't respawn while still dying. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDeath(PlayerDeathEvent event) {
+        if (!plugin.config().getBoolean("immediate-respawn", true)) return;
+        Player player = event.getEntity();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline() || player.getHealth() > 0) return;
+            try {
+                // by name: only in Spigot's version of the API
+                Object spigot = Player.class.getMethod("spigot").invoke(player);
+                Class.forName("org.bukkit.entity.Player$Spigot").getMethod("respawn").invoke(spigot);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                if (respawnWarned) return;
+                respawnWarned = true;
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "immediate-respawn does not work on this server (it needs Spigot)", e);
+            }
+        }, 1L);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

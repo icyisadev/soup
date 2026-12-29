@@ -67,6 +67,19 @@ public final class ConfigFile {
         return ok;
     }
 
+    /** Swaps a built-in line that was never changed for its new version; comments and everything else stay as they are. */
+    public void replaceLine(String old, String now) {
+        if (broken || !file.exists()) return;
+        try {
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            if (!text.contains(old)) return;
+            Files.write(file.toPath(), text.replace(old, now).getBytes(StandardCharsets.UTF_8));
+            reload();
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not update " + name, e);
+        }
+    }
+
     /**
      * Runs once on a file from an older Soup ("file-version" is missing or lower), so that new kits and perks
      * reach servers that already have the file without bringing back what was deleted from it later.

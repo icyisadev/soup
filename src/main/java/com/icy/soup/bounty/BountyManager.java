@@ -105,6 +105,10 @@ public final class BountyManager {
         plugin.broadcast("Bounty-Claimed", "%killer%", killer.getName(), "%player%", victim.getName(), "%amount%", CC.number(bounty.amount));
     }
 
+    public boolean isEmpty() {
+        return bounties.isEmpty();
+    }
+
     public long get(UUID uuid) {
         Bounty b = bounties.get(uuid);
         return b == null ? 0 : b.amount;

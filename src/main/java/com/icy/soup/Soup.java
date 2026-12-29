@@ -5,6 +5,7 @@ import com.icy.soup.board.BoardManager;
 import com.icy.soup.board.ChatListener;
 import com.icy.soup.board.TabManager;
 import com.icy.soup.bounty.BountyManager;
+import com.icy.soup.bounty.BountyTags;
 import com.icy.soup.claim.BorderManager;
 import com.icy.soup.claim.ClaimListener;
 import com.icy.soup.claim.ClaimManager;
@@ -77,6 +78,7 @@ public final class Soup extends JavaPlugin {
     private CombatManager combat;
     private RefillManager refill;
     private BountyManager bounties;
+    private BountyTags bountyTags;
     private StreakManager streaks;
     private BoardManager boards;
     private TabManager tab;
@@ -88,7 +90,12 @@ public final class Soup extends JavaPlugin {
     @Override
     public void onEnable() {
         config = new ConfigFile(this, "config.yml", true);
+        config.replaceLine("  # level 2 = 5 kills, level 3 = 6 more, level 4 = 7 more ...  (0 = always the same amount)",
+                "  # 0.8 = each level adds 0.8x of first-level-kills on top, so 5, then 9, 13, 17, 21 ...  (0 = always the same amount)");
+        config.replaceLine("  extra-kills-per-level: 1", "  harder-per-level: 0.8");
         messages = new ConfigFile(this, "messages.yml", true);
+        messages.replaceLine("Level-Up: \"&fYou're now level %level% &8(&b%kills_to_next% &fkills to the next one&8)\"",
+                "Level-Up: \"&8&l[&c&lL&6&lE&e&lV&a&lE&b&lL&8&l &d&lU&5&lP&8&l] &fYou're now level %level%&f! &7(&b%kills_to_next% &fmore kills needed!&7)\"");
         database = new Database(this);
         boolean connected = database.connect();
         for (String line : BANNER) Bukkit.getConsoleSender().sendMessage(CC.t(line));
@@ -108,6 +115,7 @@ public final class Soup extends JavaPlugin {
         combat = new CombatManager(this);
         refill = new RefillManager(this);
         bounties = new BountyManager(this);
+        bountyTags = new BountyTags(this);
         streaks = new StreakManager(this);
         boards = new BoardManager(this);
         tab = new TabManager(this);
@@ -117,7 +125,7 @@ public final class Soup extends JavaPlugin {
         factionEditor = new FactionEditor(this);
         bounties.load();
 
-        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, new HitPerks(this), streaks, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
+        for (Listener l : new Listener[]{data, spawn, new SpongeListener(this), perks, abilities, new HitPerks(this), streaks, bountyTags, combat, boards, tab, profiles, border, factionMap, factionEditor, new ClaimListener(this),
                 refill, new ChatListener(this), new MenuListener(this)}) {
             Bukkit.getPluginManager().registerEvents(l, this);
         }
@@ -127,6 +135,7 @@ public final class Soup extends JavaPlugin {
         abilities.start();
         streaks.start();
         boards.start();
+        bountyTags.start();
         tab.start();
         profiles.start();
         border.start();
@@ -158,6 +167,7 @@ public final class Soup extends JavaPlugin {
         if (border != null) border.clearAll();
         if (factionMap != null) factionMap.hideAll();
         if (boards != null) boards.stop();
+        if (bountyTags != null) bountyTags.stop();
         try {
             lunar.stop();
         } catch (Throwable ignored) {
@@ -335,6 +345,10 @@ public final class Soup extends JavaPlugin {
 
     public StreakManager streaks() {
         return streaks;
+    }
+
+    public BoardManager boards() {
+        return boards;
     }
 
     public BountyManager bounties() {

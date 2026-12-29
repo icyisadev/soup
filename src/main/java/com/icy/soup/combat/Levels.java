@@ -21,39 +21,39 @@ public final class Levels {
         return Math.max(1, plugin.config().getInt("levels.first-level-kills", 5));
     }
 
-    private int extra() {
-        return Math.max(0, plugin.config().getInt("levels.extra-kills-per-level", 1));
+    private double harder() {
+        return Math.max(0, plugin.config().getDouble("levels.harder-per-level", 0.8));
     }
 
     private int max() {
         return Math.max(1, plugin.config().getInt("levels.max", 1001));
     }
 
-    /** Total kills needed to be this level: first + (first + extra) + (first + 2 * extra) ... */
-    static long killsFor(int level, int first, int extra) {
+    /** Total kills needed to be this level: with 5 and 0.8 that is 5 + 9 + 13 + 17 ... */
+    static long killsFor(int level, int first, double harder) {
         long n = level - 1;
-        return n * first + extra * (n * (n - 1) / 2);
+        return n * first + Math.round(first * harder * (n * (n - 1) / 2));
     }
 
-    static int levelAt(long kills, int first, int extra, int max) {
+    static int levelAt(long kills, int first, double harder, int max) {
         int low = 1;
         int high = max;
         while (low < high) {
             int mid = (low + high + 1) >>> 1;
-            if (killsFor(mid, first, extra) <= kills) low = mid;
+            if (killsFor(mid, first, harder) <= kills) low = mid;
             else high = mid - 1;
         }
         return low;
     }
 
     public int of(PlayerData data) {
-        return levelAt(data.kills, first(), extra(), max());
+        return levelAt(data.kills, first(), harder(), max());
     }
 
     /** Kills left until the next level, 0 at the highest one. */
     public long left(PlayerData data) {
         int level = of(data);
-        return level >= max() ? 0 : killsFor(level + 1, first(), extra()) - data.kills;
+        return level >= max() ? 0 : killsFor(level + 1, first(), harder()) - data.kills;
     }
 
     /** 12 -> "&e12" plus a star, with the colour of its range */
