@@ -59,6 +59,12 @@ public final class BoardManager implements Listener {
             y.set("lines", lines);
             if (!y.isSet("formats.event")) y.set("formats.event", y.getStringList("formats.event"));
         });
+        file.upgrade(6, y -> { // a line above the event instead of a gap
+            List<String> event = new ArrayList<>(y.getStringList("formats.event"));
+            if (event.isEmpty() || !event.get(0).trim().isEmpty()) return;
+            event.set(0, "&7&m--------------------");
+            y.set("formats.event", event);
+        });
     }
 
     public void load() {

@@ -1,4 +1,4 @@
-file-version: 5
+file-version: 6
 enabled: true
 title: "&b&lSoupPvP"
 # Max 15 lines, about 26 visible characters each.
@@ -27,7 +27,7 @@ formats:
   secondary: "&fSecondary Ability: &9%time%"
   spawn: "&fSpawn: &a%time%"
   event:
-    - ""
+    - "&7&m--------------------"
     - "&bEvent: &f%event% &7(%id%)"
     - " &fStarts in: &b%time%"
     - " &fPlayers: &b%players%/%max%"
