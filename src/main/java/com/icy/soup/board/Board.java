@@ -15,7 +15,7 @@ import java.util.Map;
 /** One viewer's sidebar (flicker-free, ported from Mage), rank-coloured nametags and hearts under names. */
 final class Board {
 
-    private static final int MAX_LINES = 15;
+    static final int MAX_LINES = 15;
 
     private final Player player;
     private final Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();

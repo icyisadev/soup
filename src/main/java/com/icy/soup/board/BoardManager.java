@@ -1,6 +1,7 @@
 package com.icy.soup.board;
 
 import com.icy.soup.Soup;
+import com.icy.soup.hook.EventsHook;
 import com.icy.soup.hook.FlareHook;
 import com.icy.soup.util.CC;
 import com.icy.soup.util.ConfigFile;
@@ -48,6 +49,15 @@ public final class BoardManager implements Listener {
         });
         file.upgrade(4, y -> { // files from before the abilities had no text for them
             for (String key : new String[]{"primary", "secondary"}) if (!y.isSet("formats." + key)) y.set("formats." + key, format(y, key));
+        });
+        file.upgrade(5, y -> {
+            List<String> lines = new ArrayList<>(y.getStringList("lines"));
+            if (lines.contains("%event%")) return;
+            int at = -1;
+            for (String timer : new String[]{"%combattag%", "%secondary%", "%spawn%"}) at = Math.max(at, lines.indexOf(timer));
+            lines.add(at < 0 ? lines.size() : at + 1, "%event%");
+            y.set("lines", lines);
+            if (!y.isSet("formats.event")) y.set("formats.event", y.getStringList("formats.event"));
         });
     }
 
@@ -104,16 +114,26 @@ public final class BoardManager implements Listener {
         boolean enabled = y.getBoolean("enabled", true);
         String title = y.getString("title", "&b&lSoupPvP");
         List<String> lines = y.getStringList("lines");
+        EventsHook.Upcoming upcoming = enabled ? EventsHook.next() : null;
+        List<String> event = new ArrayList<>();
+        if (upcoming != null) for (String line : y.getStringList("formats.event")) {
+            event.add(CC.t(line.replace("%event%", upcoming.name).replace("%id%", upcoming.id).replace("%time%", CC.clock(upcoming.seconds * 1000L))
+                    .replace("%players%", String.valueOf(upcoming.players)).replace("%max%", String.valueOf(upcoming.max))));
+        }
         for (Board b : boards.values()) {
-            if (enabled) render(b, y, title, lines);
+            if (enabled) render(b, y, title, lines, event);
             else b.hide();
         }
     }
 
-    private void render(Board board, YamlConfiguration y, String title, List<String> lines) {
+    private void render(Board board, YamlConfiguration y, String title, List<String> lines, List<String> event) {
         Player player = board.player();
         List<String> out = new ArrayList<>();
         for (String line : lines) {
+            if (line.contains("%event%")) {
+                out.addAll(event);
+                continue;
+            }
             // these lines only exist while their timer runs
             if (line.contains("%combattag%")) {
                 long left = plugin.combat().left(player);
@@ -129,6 +149,8 @@ public final class BoardManager implements Listener {
                 out.add(CC.t(Placeholders.apply(plugin, player, line)));
             }
         }
+        // with an event and every timer at once it gets too long: then the empty lines go
+        for (int i = out.size() - 1; i >= 0 && out.size() > Board.MAX_LINES; i--) if (out.get(i).trim().isEmpty()) out.remove(i);
         board.sidebar(CC.t(Placeholders.apply(plugin, player, title)), out);
     }
 

@@ -1,9 +1,10 @@
-file-version: 4
+file-version: 5
 enabled: true
 title: "&b&lSoupPvP"
 # Max 15 lines, about 26 visible characters each.
 # %player_kills% %killstreak% %best_killstreak% %deaths% %formatted_tokens% %level% %kills_to_next% %bounty% %online% %max_online% %player_name%
 # %combattag%, %primary%, %secondary% (ability cooldowns) and %spawn% lines are hidden while their timer isn't running.
+# %event% becomes the lines of formats.event while an event hosted by an admin or op is about to start (Events plugin).
 lines:
   - ""
   - "&7&m--------------------"
@@ -16,6 +17,7 @@ lines:
   - "%primary%"
   - "%secondary%"
   - "%spawn%"
+  - "%event%"
   - ""
   - "&bpvptown.com"
   - "&7&m--------------------"
@@ -24,6 +26,11 @@ formats:
   primary: "&fPrimary Ability: &d%time%"
   secondary: "&fSecondary Ability: &9%time%"
   spawn: "&fSpawn: &a%time%"
+  event:
+    - ""
+    - "&bEvent: &f%event% &7(%id%)"
+    - " &fStarts in: &b%time%"
+    - " &fPlayers: &b%players%/%max%"
 
 nametags:
   enabled: true
