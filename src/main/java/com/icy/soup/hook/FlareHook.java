@@ -55,6 +55,7 @@ public final class FlareHook {
     public static String placeholders(String text, Player player) {
         if (text.contains("%flare_rank_color%")) text = text.replace("%flare_rank_color%", rankColor(player)); // also without PlaceholderAPI
         if (text.contains("%flare_rank_prefix%")) text = text.replace("%flare_rank_prefix%", apply("{rank_prefix}", player));
+        if (text.contains("%flare_tag%")) text = text.replace("%flare_tag%", apply("{tag}", player).trim());
         if (text.indexOf('%') < 0 || !Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return text;
         try {
             if (setPlaceholders == null) {

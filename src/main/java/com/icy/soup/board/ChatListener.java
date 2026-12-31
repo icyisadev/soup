@@ -25,10 +25,14 @@ public final class ChatListener implements Listener {
         Player player = event.getPlayer();
         PlayerData data = plugin.data().getOnline(player.getUniqueId());
         if (data == null) return;
-        String format = plugin.config().getString("chat.format", "%level% %player_name%&f: <chatcolor><message>")
+        String tag = FlareHook.apply("{tag}", player);
+        String format = plugin.config().getString("chat.format", "%level% %player_name%%tag%&f: <chatcolor><message>")
                 .replace("%level%", plugin.levels().display(plugin.levels().of(data)))
                 .replace("%rank_prefix%", FlareHook.apply("{rank_prefix}", player))
                 .replace("%player_name%", FlareHook.rankColor(player) + player.getName())
+                .replace("%tag%", tag)
+                .replace("{tag}", tag)
+                .replace("%flare_tag%", tag.trim())
                 .replace("<chatcolor>", FlareHook.apply("{chatcolor}", player));
         event.setFormat(CC.t(format).replace("%", "%%").replace("<message>", "%2$s"));
     }

@@ -97,6 +97,8 @@ public final class Soup extends JavaPlugin {
         config.replaceLine("  extra-kills-per-level: 1", "  harder-per-level: 0.8");
         config.replaceLine("  # Timers in Lunar's Cooldowns mod. Everyone else sees ability cooldowns on the scoreboard instead.",
                 "  # Timers in Lunar's Cooldowns mod. Ability cooldowns are on the scoreboard as well, for everyone.");
+        config.replaceLine("  format: \"%level% %player_name%&f: <chatcolor><message>\"",
+                "  format: \"%level% %player_name%%tag%&f: <chatcolor><message>\"");
         messages = new ConfigFile(this, "messages.yml", true);
         messages.addMissing();
         messages.replaceLine("Soup-Usage: \"&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>\"",
