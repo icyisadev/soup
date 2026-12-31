@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Sponges throw whoever steps on them straight up, and the landing doesn't hurt. */
+/** Sponges in Spawn and Warzone claims throw whoever steps on them straight up, and the landing doesn't hurt. */
 public final class SpongeListener implements Listener {
 
     private final Soup plugin;
@@ -36,7 +36,11 @@ public final class SpongeListener implements Listener {
     }
 
     /** Also finds it through a carpet or a pressure plate. */
-    private static boolean isOnSponge(Location feet) {
+    private boolean isOnSponge(Location feet) {
+        return isSponge(feet) && plugin.claims().at(feet) != null;
+    }
+
+    private static boolean isSponge(Location feet) {
         return feet.getWorld().getBlockAt(feet.getBlockX(), Location.locToBlock(feet.getY() - 0.2), feet.getBlockZ()).getType() == Material.SPONGE;
     }
 

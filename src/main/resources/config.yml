@@ -59,7 +59,7 @@ spawn:
   # Jumping down out of spawn doesn't hurt
   no-fall-damage-when-leaving: true
 
-# Stepping on a sponge block throws you straight up, without fall damage.
+# Stepping on a sponge block in a Spawn or Warzone claim throws you straight up, without fall damage.
 sponge:
   enabled: true
   # 1 = 6 blocks high, 1.5 = 12, 2 = 20

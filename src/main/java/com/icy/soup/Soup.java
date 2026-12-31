@@ -99,6 +99,8 @@ public final class Soup extends JavaPlugin {
                 "  # Timers in Lunar's Cooldowns mod. Ability cooldowns are on the scoreboard as well, for everyone.");
         config.replaceLine("  format: \"%level% %player_name%&f: <chatcolor><message>\"",
                 "  format: \"%level% %player_name%%tag%&f: <chatcolor><message>\"");
+        config.replaceLine("# Stepping on a sponge block throws you straight up, without fall damage.",
+                "# Stepping on a sponge block in a Spawn or Warzone claim throws you straight up, without fall damage.");
         messages = new ConfigFile(this, "messages.yml", true);
         messages.addMissing();
         messages.replaceLine("Soup-Usage: \"&cUsage: /soup reload | kit create <name> | kit delete <name> | credits <give|take|set> <player> <amount>\"",
